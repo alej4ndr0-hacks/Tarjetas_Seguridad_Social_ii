@@ -1,0 +1,971 @@
+<title>Tarjetas Seguridad Social II</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@600&display=swap">
+<style>
+/* Layout: mazo de fichas de colores (una por tema), tarjeta grande al centro y tres cajas de repaso */
+:root{
+  --bg:#F6F5F1; --paper:#FFFFFF; --ink:#1E1B26; --muted:#6A6676; --line:#E3E0E8;
+  --c-dia:#E8890C; --c-cal:#0E9384; --c-tac:#E0453A; --c-ins:#7A4BD6; --c-ano:#3F9A2E; --c-pub:#2470D6; --c-num:#D1347A; --c-jur:#9A6B12;
+  --t-dia:#FDF0DC; --t-cal:#DDF4F1; --t-tac:#FCE4E1; --t-ins:#EDE5FB; --t-ano:#E3F3DF; --t-pub:#E0ECFB; --t-num:#FBE2EE; --t-jur:#F6ECD6;
+  --note:#FFF3A8; --note-ink:#4A3E00;
+  --b1:#E0453A; --b2:#E8890C; --b3:#3F9A2E;
+  --display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hand:"Caveat", "Comic Sans MS", cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#16141C; --paper:#211E2A; --ink:#F0EDF6; --muted:#A8A3B6; --line:#353140;
+  --c-dia:#F5A93E; --c-cal:#3CCBB8; --c-tac:#FF7A6E; --c-ins:#A98BF0; --c-ano:#72CC5E; --c-pub:#6AA6F5; --c-num:#F27BB0; --c-jur:#E0B860;
+  --t-dia:#3A2A12; --t-cal:#123532; --t-tac:#3D1C1A; --t-ins:#2A2140; --t-ano:#1D3319; --t-pub:#172A42; --t-num:#3C1B2C; --t-jur:#362B14;
+  --note:#4A421A; --note-ink:#FFF0A0; --b1:#FF7A6E; --b2:#F5A93E; --b3:#72CC5E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16141C; --paper:#211E2A; --ink:#F0EDF6; --muted:#A8A3B6; --line:#353140;
+  --c-dia:#F5A93E; --c-cal:#3CCBB8; --c-tac:#FF7A6E; --c-ins:#A98BF0; --c-ano:#72CC5E; --c-pub:#6AA6F5; --c-num:#F27BB0; --c-jur:#E0B860;
+  --t-dia:#3A2A12; --t-cal:#123532; --t-tac:#3D1C1A; --t-ins:#2A2140; --t-ano:#1D3319; --t-pub:#172A42; --t-num:#3C1B2C; --t-jur:#362B14;
+  --note:#4A421A; --note-ink:#FFF0A0; --b1:#FF7A6E; --b2:#F5A93E; --b3:#72CC5E; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 60px}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.02em}
+.stripe{display:flex;height:8px;border-radius:8px;overflow:hidden}
+.stripe i{flex:1}
+.sub{color:var(--muted);margin:0;max-width:62ch}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:700}
+button:hover{border-color:var(--ink)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--c-pub);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:6px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:5px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.tabs button{border:none;padding:8px 14px;border-radius:10px;font-family:var(--display);font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+/* boxes */
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.box{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-bottom-width:5px}
+.box b{font-family:var(--display);font-size:1.8rem;font-variant-numeric:tabular-nums;line-height:1}
+.box span{font-size:.82rem;color:var(--muted)}
+.box.b1{border-bottom-color:var(--b1)}.box.b2{border-bottom-color:var(--b2)}.box.b3{border-bottom-color:var(--b3)}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;font-weight:700;font-size:.88rem;background:var(--paper)}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--cc)}
+.chip[aria-pressed="true"]{background:var(--ct);border-color:var(--cc)}
+.chip small{color:var(--muted);font-weight:400}
+.opts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.92rem}
+.opts label{display:flex;gap:6px;align-items:center}
+/* card */
+.stage{display:flex;flex-direction:column;gap:14px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cc);transition:width .3s}
+.fc{perspective:1800px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:22px}
+.fc-in{display:grid;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;min-height:340px;min-width:0;display:flex;flex-direction:column;gap:14px;padding:24px 22px 22px;border:2px solid var(--cc)}
+.front{background:var(--ct);position:relative;overflow:hidden}
+.front::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:var(--cc);opacity:.13}
+.back{background:var(--paper);transform:rotateY(180deg)}
+.pill{align-self:flex-start;background:var(--cc);color:var(--paper);font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.qtext{font-family:var(--display);font-weight:700;font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.2;flex:1;display:flex;align-items:center;position:relative;z-index:1}
+.qtext.big{font-size:clamp(3rem,13vw,5.5rem);font-weight:800;color:var(--cc);letter-spacing:-.03em}
+.front .ask{font-size:.95rem;color:var(--muted);position:relative;z-index:1}
+.hint{font-size:.8rem;color:var(--muted);position:relative;z-index:1}
+.ans{font-size:1.06rem;line-height:1.55;white-space:pre-line}
+mark{background:linear-gradient(transparent 45%,var(--ct) 45%);color:inherit;font-weight:700;padding:0 2px;border-radius:2px;box-shadow:inset 0 -2px 0 var(--cc)}
+.cloze mark{color:transparent;background:var(--ct);box-shadow:inset 0 0 0 1.5px var(--cc);cursor:pointer;user-select:none}
+.cloze mark.show{color:inherit;background:linear-gradient(transparent 45%,var(--ct) 45%);box-shadow:inset 0 -2px 0 var(--cc)}
+.lbl{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cc)}
+.note{background:var(--note);color:var(--note-ink);border-radius:4px 14px 14px 14px;padding:12px 14px 10px;transform:rotate(-1deg);box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.note .lbl{color:var(--note-ink);opacity:.75}
+.note p{margin:2px 0 0;font-family:var(--hand);font-size:1.45rem;line-height:1.15}
+.tip{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;color:var(--muted)}
+.tip b{color:var(--ink)}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grade button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-width:2px}
+.grade small{font-weight:400;font-size:.75rem;color:var(--muted)}
+.g1{border-color:var(--b1)}.g1:hover{background:var(--t-tac)}
+.g2{border-color:var(--b2)}.g2:hover{background:var(--t-dia)}
+.g3{border-color:var(--b3)}.g3:hover{background:var(--t-ano)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+kbd{font-family:ui-monospace,Menlo,monospace;font-size:.72rem;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--muted)}
+/* deck grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mini{text-align:left;background:var(--ct);border:2px solid var(--cc);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;font-weight:400;min-height:130px}
+.mini .q{font-family:var(--display);font-weight:700;font-size:1rem;line-height:1.25}
+.mini .foot{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:auto}
+.dots{display:flex;gap:3px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--cc)}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:12px}
+.num{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.num{min-width:0}.num b{overflow-wrap:anywhere;font-family:var(--display);font-size:clamp(1.4rem,6vw,2rem);font-weight:800;color:var(--c-num);line-height:1}
+.num span{font-size:.88rem}
+.timeline{display:grid;grid-template-columns:7fr 22fr 5fr;border-radius:12px;overflow:hidden;font-weight:700;font-size:.85rem;color:#fff;text-align:center}
+.timeline div{padding:12px 4px;display:flex;flex-direction:column;gap:2px}
+.timeline small{font-weight:400;opacity:.92}
+.itl{display:grid;grid-template-columns:20fr 320fr;border-radius:12px;overflow:hidden;color:#fff;min-height:64px}
+.itl div{padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.itl div:first-child{min-width:92px}
+.itl b{overflow-wrap:anywhere}.itl small{font-size:.78rem;opacity:.95}
+.itmarks{display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.itmarks span{padding-left:10px;border-left:3px solid var(--c-pub)}
+.reg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.reg{grid-template-columns:1fr}}
+.reg div{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:.88rem;min-width:0}
+.reg b{font-family:var(--display);font-size:1.1rem}
+.reg .r1{background:var(--t-cal)}.reg .r1 b{color:var(--c-cal)}
+.reg .r2{background:var(--t-ins)}.reg .r2 b{color:var(--c-ins)}
+.reg .r3{background:var(--t-pub)}.reg .r3 b{color:var(--c-pub)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.yn{grid-template-columns:1fr}}
+.col{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:.88rem;min-width:0}
+.col b{font-family:var(--display);font-size:1.2rem}
+.col span{padding-left:10px;border-left:3px solid currentColor}
+.col.yes{background:var(--t-ano)}.col.yes b,.col.yes span{border-color:var(--c-ano)}.col.yes b{color:var(--c-ano)}
+.col.no{background:var(--t-tac)}.col.no span{border-color:var(--c-tac)}.col.no b{color:var(--c-tac)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.done{text-align:center;padding:40px 20px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.done .big{font-family:var(--display);font-size:3.4rem;font-weight:800}
+@media (max-width:480px){.grade button{font-size:.88rem}.box b{font-size:1.4rem}}
+@media (prefers-reduced-motion:reduce){.fc-in,.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <div class="stripe" aria-hidden="true"><i style="background:var(--c-dia)"></i><i style="background:var(--c-cal)"></i><i style="background:var(--c-tac)"></i><i style="background:var(--c-ins)"></i><i style="background:var(--c-ano)"></i><i style="background:var(--c-pub)"></i><i style="background:var(--c-jur)"></i><i style="background:var(--c-num)"></i></div>
+    <h1>Tarjetas Seguridad Social</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <div class="boxes" id="boxes"></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-study" aria-selected="true">Estudiar</button>
+    <button role="tab" id="tab-deck" aria-selected="false">Ver mazo</button>
+    <button role="tab" id="tab-nums" aria-selected="false">Resumen y números</button>
+  </nav>
+  <main id="view"></main>
+  <p class="sub" style="font-size:.82rem">Tu avance se guarda en este navegador. Atajos: <kbd>Espacio</kbd> voltear · <kbd>1</kbd> Otra vez · <kbd>2</kbd> Casi · <kbd>3</kbd> ¡La sé!</p>
+</div>
+
+<script>
+const BANK = [
+// ================= CONCEPTO Y MARCO CONSTITUCIONAL =================
+{s:"dia",a:"Concepto",q:"¿Cómo define Martin Fajardo la seguridad social?",
+ r:"Martin Fajardo: “Es un sistema de protección contra las contingencias humana, que procura a la vez la elevación del nivel de vida y el bienestar colectivo, en base a la distribución de la renta”.",
+ c:"Sistema de protección contra las contingencias humanas que procura la elevación del nivel de vida y el bienestar colectivo, en base a la distribución de la renta",
+ o:["La protección que la sociedad proporciona a sus miembros mediante medidas públicas","Un seguro privado que cubre accidentes de trabajo","Un impuesto destinado a la salud pública"],
+ k:[["proteccion","sistema"],["contingencia"],["nivel de vida","bienestar"],["distribucion","renta"]],
+ t:"Fajardo = contingencias + nivel de vida + bienestar + distribución de la renta. La OIT habla de «la protección que la sociedad proporciona».",
+ m:"«Fajardo reparte la Renta»: F de Fajardo, R de Renta."},
+{s:"dia",a:"OIT",q:"¿Cómo define la OIT la seguridad social en el documento «Administración de la Seguridad Social»?",
+ r:"“La protección que la sociedad proporciona a sus miembros, mediante una serie de medidas públicas, contra las privaciones económicas y sociales que, de no ser así, ocasionarían la desaparición o una fuerte reducción de los ingresos por causa de enfermedad, maternidad, accidente de trabajo, o enfermedad laboral, desempleo, invalidez, vejez y muerte; también la protección en forma de asistencia médica y de ayuda a las familias con hijos”.",
+ c:"La protección que la sociedad proporciona a sus miembros, mediante medidas públicas, contra las privaciones económicas y sociales por enfermedad, maternidad, accidente, desempleo, invalidez, vejez y muerte",
+ o:["Un sistema de protección en base a la distribución de la renta","El conjunto de seguros privados del trabajador","La obligación del empleador de pagar la CTS"],
+ k:[["sociedad"],["medidas publicas","publicas"],["privaciones","ingresos"],["enfermedad","maternidad","invalidez","vejez","muerte","desempleo"]],
+ t:"Son 8 contingencias: enfermedad, maternidad, accidente de trabajo, enfermedad laboral, desempleo, invalidez, vejez y muerte.",
+ m:"«OIT = Otorga la sociedad, Igual para todos, mediante medidas públicas»."},
+{s:"dia",a:"Art. 10 Const.",q:"¿Qué establece el Artículo 10° de la Constitución de 1993?",
+ r:"Artículo 10°.- El Estado reconoce el derecho universal y progresivo de toda persona a la seguridad social, para su protección frente a las contingencias que precise la ley y para la elevación de su calidad de vida.",
+ c:"El Estado reconoce el derecho universal y progresivo de toda persona a la seguridad social, frente a las contingencias que precise la ley y para elevar su calidad de vida",
+ o:["El Estado garantiza el libre acceso a prestaciones de salud y pensiones","Los fondos de la seguridad social son intangibles","Todos tienen derecho a la protección de la salud"],
+ k:[["reconoce"],["universal"],["progresivo"],["contingencia"],["calidad de vida"]],
+ t:"Art. 10 RECONOCE; Art. 11 GARANTIZA; Art. 12 INTANGIBLES.",
+ m:"«10 Reconoce, 11 Garantiza, 12 Intocable» → «R-G-I, como un semáforo: Rojo, Garantizado, Intocable»."},
+{s:"dia",a:"Art. 10 · Comentario",q:"Según el comentario al Art. 10, ¿qué son las contingencias?",
+ r:"Contingencias: Jubilación, enfermedad que impide trabajar, incapacidad para el trabajo, maternidad, desempleo, etc.",
+ c:"Jubilación, enfermedad que impide trabajar, incapacidad para el trabajo, maternidad, desempleo, etc.",
+ o:["Solo los accidentes de trabajo","Los aportes que paga el trabajador","Las sanciones al empleador"],
+ k:[["jubilacion"],["enfermedad","incapacidad"],["maternidad","desempleo"]],t:"",m:"«Contingencia = lo que te puede pasar»: vejez, enfermedad, bebé, despido."},
+{s:"dia",a:"Art. 10 · Banco Mundial",q:"Según el informe del Banco Mundial «Resurgir fortalecidos» (2023), ¿cómo evolucionó la pobreza en el Perú?",
+ r:"Entre 2004 y 2019, la pobreza se redujo de 59% a 20% principalmente por el impulso del crecimiento económico, aunque esta cifra aumento a 26% en 2021 a consecuencia de la pandemia. Cuatro de cada diez peruanos están en riesgo de caer en pobreza, el nivel más alto desde 2004. Hoy en el Perú, siete de cada diez pobres viven en áreas urbanas.",
+ c:"Bajó de 59% (2004) a 20% (2019) y subió a 26% en 2021 por la pandemia; 4 de cada 10 en riesgo y 7 de cada 10 pobres viven en zonas urbanas",
+ o:["Bajó de 40% a 10% y siguió bajando","Subió de 20% a 59% entre 2004 y 2019","Se mantuvo en 26% desde 2004"],
+ k:[["59"],["20"],["26"],["urbana","siete","cuatro"]],
+ t:"Cerca de dos millones de personas cayeron en la pobreza por la COVID-19. Informe publicado el 26 de abril de 2023.",
+ m:"«59 → 20 → 26»: bajó la escalera y la pandemia la hizo subir 6 peldaños."},
+{s:"dia",a:"Art. 11 Const.",q:"¿Qué establece el Artículo 11° de la Constitución?",
+ r:"Artículo 11°.- El Estado garantiza el libre acceso a prestaciones de salud y a pensiones, a través de entidades públicas, privadas o mixtas. Supervisa asimismo su eficaz funcionamiento. La ley establece la entidad del Gobierno Nacional que administra los regímenes de pensiones a cargo del Estado.",
+ c:"El Estado garantiza el libre acceso a prestaciones de salud y pensiones, a través de entidades públicas, privadas o mixtas, y supervisa su eficaz funcionamiento",
+ o:["El Estado reconoce el derecho universal y progresivo a la seguridad social","Los fondos de la seguridad social son intangibles","Todos tienen derecho a la protección de la salud"],
+ k:[["garantiza"],["libre acceso","acceso"],["salud"],["pensiones"],["publicas","privadas","mixtas"]],
+ t:"El último párrafo lo agregó la Ley N° 28389 (17 de noviembre de 2004).",
+ m:"«11 = dos palitos: Salud y Pensiones, Públicas o Privadas»."},
+{s:"dia",a:"Art. 11 Const.",q:"¿Qué ley agregó el párrafo sobre la entidad que administra los regímenes de pensiones a cargo del Estado (Art. 11)?",
+ r:"(*) Párrafo agregado mediante la Ley Nº 28389, publicada el 17 de noviembre de 2004.",
+ c:"La Ley N° 28389, publicada el 17 de noviembre de 2004",
+ o:["La Ley N° 26790 de 1997","La Ley N° 29344 de 2009","El Decreto Ley N° 19990"],
+ k:[["28389"],["2004"]],t:"",m:"«28389, noviembre 2004»."},
+{s:"dia",a:"Art. 12 Const.",q:"¿Qué establece el Artículo 12° de la Constitución?",
+ r:"Artículo 12°.- Los fondos y las reservas de la seguridad social son intangibles. Los recursos se aplican en la forma y bajo la responsabilidad que señala la ley.",
+ c:"Los fondos y las reservas de la seguridad social son intangibles",
+ o:["Los fondos pueden embargarse por deudas del Estado","Los fondos pertenecen al Tesoro Público","Las reservas se pueden usar libremente"],
+ k:[["fondos","reservas"],["intangible"]],t:"Lo desarrolla el Art. 5 del D.S. 009-97-SA (intangibilidad de los recursos de EsSalud).",m:"«12 = Intocable»."},
+{s:"dia",a:"Marco constitucional",q:"¿Por qué la seguridad social es un derecho humano reconocido y en qué artículos?",
+ r:"La Seguridad Social es un derecho humano reconocido en nuestra Constitución (Art. 10° y 11°) y se sustenta en la necesidad de garantizar la dignidad de toda persona cuando se encuentra en circunstancias difíciles de afrontar (enfermedad, vejez, incapacidad, etc).",
+ c:"Por la necesidad de garantizar la dignidad de toda persona en circunstancias difíciles; Arts. 10° y 11°",
+ o:["Por la necesidad de recaudar impuestos; Art. 74","Por la libertad de contratar; Art. 62","Por el derecho a la propiedad; Art. 70"],
+ k:[["10"],["11"],["dignidad"]],t:"",m:"«Dignidad en los momentos difíciles»."},
+{s:"dia",a:"Garantía institucional",q:"¿Cómo está prevista la seguridad social en la Constitución?",
+ r:"La seguridad social está prevista en la Constitución como la garantía institucional del derecho a la pensión y del derecho a las prestaciones de salud.",
+ c:"Como la garantía institucional del derecho a la pensión y del derecho a las prestaciones de salud",
+ o:["Como un derecho fundamental autónomo","Como una obligación tributaria","Como un servicio privado"],
+ k:[["garantia institucional"],["pension"],["salud"]],
+ t:"No es un derecho fundamental en sentido auténtico: es una fórmula que protege ciertas instituciones contra su supresión legislativa.",
+ m:"«La Garantía cuida a dos hijos: Pensión y Salud»."},
+{s:"dia",a:"Garantía institucional",q:"¿Qué significa que la seguridad social sea una «garantía institucional»?",
+ r:"No es un derecho fundamental en sentido auténtico. Fórmula constitucional que permite asegurar una especial salvaguarda de ciertas instituciones. Significa una protección constitucional contra la supresión legislativa.",
+ c:"No es un derecho fundamental en sentido auténtico; es una fórmula que salvaguarda ciertas instituciones y las protege contra la supresión legislativa",
+ o:["Que es un derecho fundamental de aplicación directa","Que solo la puede suprimir el Congreso","Que es un contrato entre el Estado y el trabajador"],
+ k:[["no es un derecho fundamental","no es derecho fundamental","no es"],["salvaguarda","instituciones"],["supresion legislativa","supresion","legislativa"]],
+ t:"El esquema: Art. 10 = garantía institucional (normativo, instituciones, prestaciones) → Art. 11 = derechos fundamentales (pensión y prestaciones de salud).",
+ m:"«Garantía = escudo contra el legislador»."},
+{s:"dia",a:"Esquema constitucional",q:"Según el esquema del marco constitucional, ¿qué comprende la garantía institucional (Art. 10) y qué derechos fundamentales derivan del Art. 11?",
+ r:"ART. 10 CONST.: GARANTIA INSTITUCIONAL: Normativo, Instituciones, Prestaciones.\nART. 11 CONST.: DERECHOS FUNDAMENTALES: Derecho a la pensión, Derecho a prestaciones de salud.",
+ c:"Art. 10: garantía institucional (normativo, instituciones, prestaciones); Art. 11: derecho a la pensión y a prestaciones de salud",
+ o:["Art. 10: derecho a la pensión; Art. 11: intangibilidad","Art. 10: salud; Art. 11: educación","Art. 10: impuestos; Art. 11: aportes"],
+ k:[["normativo"],["instituciones"],["prestaciones"],["pension"]],t:"",m:"«N-I-P» en el 10 → «NIP, como el PIN al revés»."},
+{s:"dia",a:"Instituciones",q:"¿Qué instituciones administran la seguridad social en el Perú?",
+ r:"El Seguro Social de Salud-ESSALUD; Las Entidades Prestadoras de Salud (EPS); La Oficina de Normalización Previsional (ONP); Las Administradoras de Fondos de Pensiones (AFP); Ministerio de Salud; Las Fuerzas Armadas y Policiales.",
+ c:"EsSalud, EPS, ONP, AFP, Ministerio de Salud y Fuerzas Armadas y Policiales",
+ o:["SUNAT, SBS y BCR","SUNAFIL, MTPE y MEF","Solo EsSalud y la ONP"],
+ k:[["essalud"],["eps"],["onp"],["afp"],["minsa","ministerio de salud"],["fuerzas armadas","policiales","ffaa"]],
+ t:"Son 6. Dos de salud privada/pública (EsSalud, EPS), dos de pensiones (ONP, AFP), MINSA y FF.AA./PNP.",
+ m:"«E-E-O-A-M-F» → «Esa Enfermera Odia A Mi Familia»."},
+{s:"dia",a:"EPS",q:"¿Qué son las EPS y quién las supervisa?",
+ r:"Las EPS son empresas e instituciones publicas o privadas distintas de ESSALUD cuyo fin es prestar servicios de atención para la salud, con infraestructura propia y de terceros, sujetándose a los controles de la Superintendencia de Entidades Prestadoras de Salud (SEPS) hoy SUPERINTENDENCIA NACIONAL DE SALUD (SUSALUD).",
+ c:"Empresas públicas o privadas distintas de EsSalud que prestan servicios de atención para la salud; las supervisa la SEPS, hoy SUSALUD",
+ o:["Entidades que administran pensiones; las supervisa la SBS","Órganos del MINSA; las supervisa la Contraloría","Empresas que pagan subsidios; las supervisa SUNAFIL"],
+ k:[["distintas de essalud","privadas","empresas"],["atencion","salud"],["susalud","seps"]],
+ t:"Las EPS prestan servicios de salud, NO subsidios.",m:"«EPS = Empresas Prestan Salud, vigila SUSALUD»."},
+{s:"dia",a:"ONP",q:"¿Qué es la ONP y qué le corresponde administrar?",
+ r:"Es una institución publica descentralizada del Sector de Economía y Finanzas, con personería jurídica de derecho publico interno, con recurso y patrimonios propios, con plena autonomía funcional, administrativa, técnica, económico – financiera dentro de la ley, constituyendo un pliego presupuestal. Le corresponde la administración centralizada del Sistema Nacional de Pensiones a que se refiere el Decreto Ley Nº 19990 así como otros regímenes previsionales a cargo del Estado.",
+ c:"Institución pública descentralizada del Sector Economía y Finanzas; administra centralizadamente el Sistema Nacional de Pensiones (D.L. 19990)",
+ o:["Empresa privada que administra cuentas individuales","Órgano del Ministerio de Trabajo que paga subsidios","Entidad del MINSA que administra hospitales"],
+ k:[["publica","descentralizada"],["economia y finanzas","mef"],["sistema nacional de pensiones","snp"],["19990"]],
+ t:"Base: Art. 7 del D.L. 25967, modificado por la Ley 26323.",m:"«ONP = Oficina Nacional de Pensiones del 19990»."},
+{s:"dia",a:"AFP",q:"¿Qué norma creó el Sistema Privado de Pensiones y cómo funcionan las AFP?",
+ r:"Mediante Decreto Ley Nº 25897 se crea el Sistema Privado de Pensiones (SPP) conformado por las AFPs; mediante Decreto Supremo Nº 054-97-EF se aprueba su T.U.O. Cada AFP (constituida como sociedad anónima) administra un FONDO de pensiones bajo la modalidad de cuentas personales. El fondo esta constituido por cuentas individuales de capitalización, integradas por aportes obligatorios y voluntarios. Las AFPs requieren autorización de la SBS.",
+ c:"El D.L. 25897 (TUO D.S. 054-97-EF); cada AFP es una sociedad anónima que administra cuentas individuales de capitalización y requiere autorización de la SBS",
+ o:["El D.L. 19990; fondo común de reparto supervisado por la ONP","La Ley 26790; cuentas solidarias supervisadas por SUSALUD","La Ley 27056; supervisadas por EsSalud"],
+ k:[["25897"],["sociedad anonima"],["cuentas individuales","capitalizacion","cuentas personales"],["sbs"]],
+ t:"ONP = reparto solidario; AFP = capitalización individual.",m:"«AFP = A Favor de la Persona: cuenta individual»."},
+{s:"dia",a:"MINSA",q:"¿Qué es el Ministerio de Salud y a quiénes atiende?",
+ r:"Es un órgano del Poder Ejecutivo. Es el ente rector del sector salud que conduce regula y promueve la intervención del Sistema Nacional de Salud, con la finalidad de lograr el desarrollo de la persona humana a través de la promoción protección, recuperación y rehabilitación de su salud desde su concepción hasta su muerte natural. Tiene hospitales y postas a nivel nacional. Personas de bajos recursos económicos que no son asegurados.",
+ c:"Órgano del Poder Ejecutivo, ente rector del sector salud; atiende a personas de bajos recursos que no son asegurados",
+ o:["Entidad privada que atiende a trabajadores formales","Organismo autónomo que administra pensiones","Superintendencia que sanciona a las EPS"],
+ k:[["ejecutivo"],["rector"],["bajos recursos","no son asegurados","no asegurados"]],t:"",m:"«MINSA = Manda (rector) y atiende al No asegurado»."},
+{s:"dia",a:"FF.AA. y PNP",q:"¿Qué norma regula los derechos de pensión del personal militar y policial?",
+ r:"Por Decreto Ley 19846 se determina y norma los derechos de pensión del personal militar y policial de las Fuerzas Armadas y Fuerzas Policiales, por los servicios prestados al Estado, así como los que corresponden a sus deudos.",
+ c:"El Decreto Ley 19846",o:["El Decreto Ley 19990","El Decreto Ley 25897","La Ley 26790"],
+ k:[["19846"]],t:"No confundir: 19990 = ONP; 19846 = militares y policías.",m:"«19846 = Militares (8 y 4 como galones)»."},
+// ================= PRINCIPIOS =================
+{s:"cal",a:"Principios",q:"¿Cuáles son los principios de la seguridad social (primera lista)?",
+ r:"Universalidad\nSolidaridad\nIntegralidad\nPrincipio de Unidad\nPrincipio de Internacionalidad",
+ c:"Universalidad, solidaridad, integralidad, unidad e internacionalidad",
+ o:["Legalidad, tipicidad y culpabilidad","Celeridad, economía e inmediación","Autonomía, buena fe y libertad contractual"],
+ k:[["universal"],["solidaridad"],["integralidad"],["unidad"],["internacional"]],t:"",m:"«U-S-I-U-I» → «USa Internet Una vez Incluso»."},
+{s:"cal",a:"Principios",q:"Define los principios de solidaridad, universalidad, igualdad, participación, obligatoriedad e integralidad.",
+ r:"Solidaridad: Cada quien aporta al sistema de seguridad social según su capacidad contributiva y recibe prestaciones de acuerdo a sus necesidades.\nUniversalidad: Debe cubrir todas las contingencias (riesgos) a las que está expuesto el hombre que vive en sociedad, y todas las personas deben estar amparadas por la seguridad social.\nIgualdad: Sin discriminación de raza, sexo o condición social.\nParticipación: La sociedad debe involucrarse en la administración y dirección de la seguridad social a través de sus organizaciones representativas, y también de su financiamiento.\nObligatoriedad: Las normas de seguridad social son imperativas. El ingreso al sistema no depende de la voluntad del interesado.\nIntegralidad: La prestación que se otorgue debe cubrir en forma plena y a tiempo, la contingencia de que se trate.",
+ c:"Solidaridad: aportar según capacidad y recibir según necesidad; Universalidad: todas las contingencias y personas; Igualdad: sin discriminación; Participación: la sociedad se involucra; Obligatoriedad: normas imperativas; Integralidad: cubrir en forma plena y a tiempo",
+ o:["Solidaridad: recibir según lo aportado; Universalidad: solo trabajadores formales","Obligatoriedad: el ingreso es voluntario","Integralidad: cubrir solo la mitad de la contingencia"],
+ k:[["capacidad","necesidad"],["todas las contingencias","todas las personas"],["discriminacion"],["involucrarse","sociedad"],["imperativa","voluntad"],["plena","a tiempo"]],
+ t:"",m:"«SUIPOI»: Solidaridad, Universalidad, Igualdad, Participación, Obligatoriedad, Integralidad."},
+{s:"cal",a:"Solidaridad",q:"¿En qué consiste el principio de solidaridad?",
+ r:"Cada quien aporta al sistema de seguridad social según su capacidad contributiva y recibe prestaciones de acuerdo a sus necesidades. Todas las personas tienen que contribuir al sistema aun cuando no reciban efectivamente las prestaciones. Ayuda compartida de los que no puedan hacerlo por su situación económica. Esencia de la seguridad social.",
+ c:"Cada quien aporta según su capacidad contributiva y recibe según sus necesidades; es la esencia de la seguridad social",
+ o:["Cada quien recibe exactamente lo que aportó","Solo aportan los que reciben prestaciones","El Estado paga todo sin aportes"],
+ k:[["capacidad"],["necesidad"],["esencia","aun cuando","compartida"]],t:"Es el principio «respecto al financiamiento» según Ermida Uriarte.",m:"«Doy lo que puedo, recibo lo que necesito»."},
+{s:"cal",a:"Obligatoriedad",q:"¿En qué consiste el principio de obligatoriedad?",
+ r:"Las normas de seguridad social son imperativas. El ingreso al sistema no depende de la voluntad del interesado.",
+ c:"Las normas son imperativas y el ingreso al sistema no depende de la voluntad del interesado",
+ o:["El trabajador decide si se afilia","Solo es obligatorio para el Estado","Solo los independientes están obligados"],
+ k:[["imperativ"],["voluntad","no depende"]],t:"",m:"«Obligatorio = no te preguntan»."},
+{s:"cal",a:"Integralidad",q:"¿En qué consiste el principio de integralidad?",
+ r:"La prestación que se otorgue debe cubrir en forma plena y a tiempo, la contingencia de que se trate: debe responder a las necesidades efectivas del sector al que van destinadas, con niveles de dignidad, oportunidad y eficacia.",
+ c:"La prestación debe cubrir en forma plena y a tiempo la contingencia, con dignidad, oportunidad y eficacia",
+ o:["La prestación cubre solo una parte","Todos aportan lo mismo","Sin discriminación de raza o sexo"],
+ k:[["plena","completa"],["a tiempo","oportun"],["dignidad","eficacia"]],t:"",m:"«Integral = entera y a tiempo»."},
+{s:"cal",a:"Ermida Uriarte",q:"Según Ermida Uriarte, ¿cómo se clasifican los principios?",
+ r:"Respecto a los sujetos: Universalidad Subjetiva.\nRespecto a los riesgos: Universalidad Objetiva.\nRespecto al financiamiento: Solidaridad; Eficiencia.\nRespecto a las prestaciones: Equidad e Igualdad; La calidad.\nRespecto a la Administración: La unidad.",
+ c:"Sujetos: universalidad subjetiva; riesgos: universalidad objetiva; financiamiento: solidaridad y eficiencia; prestaciones: equidad e igualdad y calidad; administración: unidad",
+ o:["Sujetos: solidaridad; riesgos: unidad; financiamiento: calidad","Solo hay dos grupos: públicos y privados","Sujetos: eficiencia; riesgos: igualdad; administración: universalidad"],
+ k:[["sujeto"],["riesgo"],["financiamiento"],["prestacion"],["administracion"]],
+ t:"Cinco criterios: sujetos, riesgos, financiamiento, prestaciones, administración.",
+ m:"«Su-Ri-Fi-Pre-Ad» → «Super Rico Fin de Precio Adelantado»."},
+{s:"cal",a:"Universalidad subjetiva",q:"¿Qué es la universalidad subjetiva?",
+ r:"Respecto a los sujetos: Universalidad Subjetiva: La Seguridad Social es un derecho fundamental y no esta restringido a una clase o grupo social.",
+ c:"Respecto a los sujetos: la seguridad social es un derecho fundamental no restringido a una clase o grupo social",
+ o:["Respecto a los riesgos: se deben cubrir todas las contingencias","Respecto al financiamiento: todos aportan","Respecto a la administración: un solo sistema"],
+ k:[["sujeto","persona"],["no esta restringido","no restringido","clase","grupo"]],t:"",m:"«Subjetiva = Sujetos: para todos»."},
+{s:"cal",a:"Universalidad objetiva",q:"¿Qué es la universalidad objetiva?",
+ r:"Respecto a los riesgos: Universalidad Objetiva: Se debe cubrir las contingencias que los individuos pueden padecer. No es relevante si los ingresos son de la aportación directa del que padece la contingencia o de otro. Se enlaza con el principio de Solidaridad.",
+ c:"Respecto a los riesgos: se deben cubrir las contingencias que los individuos pueden padecer; se enlaza con la solidaridad",
+ o:["Respecto a los sujetos: no se restringe a una clase","Respecto a las prestaciones: calidad","Respecto a la administración: pluralismo"],
+ k:[["riesgo","contingencia"],["solidaridad","no es relevante","otro"]],t:"",m:"«Objetiva = Objetos = riesgos»."},
+{s:"cal",a:"Eficiencia",q:"¿Qué es el principio de eficiencia?",
+ r:"Eficiencia: Capacidad de lograr los resultados deseados con el mínimo posible de recursos. Cubrir las necesidades de la población en forma adecuada y oportuna.",
+ c:"Capacidad de lograr los resultados deseados con el mínimo posible de recursos",
+ o:["Aportar según la capacidad contributiva","Atender sin discriminación","Coordinar en un solo sistema"],
+ k:[["resultado"],["minimo","recursos"]],t:"Se ubica «respecto al financiamiento».",m:"«Eficiencia = más con menos»."},
+{s:"cal",a:"Prestaciones",q:"¿Qué principios se aplican respecto a las prestaciones según Ermida Uriarte?",
+ r:"Equidad e Igualdad: Quienes reciben los beneficios es porque los necesitan. Aquellos que aportan al sistema deben recibirlo como contraprestación a cambio de sus aportes. No se deben establecer distinciones o diferencias basadas en criterios no razonables.\nLa calidad: La atención que recibe el estado debe ser la mejor dentro de los estándares vigentes en la sociedad.",
+ c:"Equidad e igualdad (sin distinciones no razonables) y calidad (la mejor atención dentro de los estándares vigentes)",
+ o:["Solidaridad y eficiencia","Unidad y pluralismo","Universalidad subjetiva y objetiva"],
+ k:[["equidad","igualdad"],["calidad"]],t:"",m:"«Prestaciones: Igual y de Calidad»."},
+{s:"cal",a:"Administración",q:"¿En qué consiste el principio de unidad (respecto a la administración)?",
+ r:"La unidad: Los organismos (públicos y privados) que otorgan prestaciones de seguridad social deben realizarlo coordinadamente, en un solo sistema y no de forma separada.",
+ c:"Los organismos públicos y privados deben otorgar las prestaciones coordinadamente, en un solo sistema y no de forma separada",
+ o:["Cada entidad actúa por separado","Solo el Estado puede otorgar prestaciones","Cada trabajador elige su sistema sin coordinación"],
+ k:[["coordinad"],["un solo sistema","solo sistema"],["no de forma separada","separada"]],t:"",m:"«Unidad = todos en Uno»."},
+{s:"cal",a:"Administración",q:"¿Cuáles son las posibilidades de la administración de la seguridad social?",
+ r:"A) Pluralismo: Entidades publicas y Privadas\nB) Participación: Trabajadores y empleadores en la gestión de la SS.\nC) Planificación: El estado regula la gestión y otorgamiento de prestaciones.\nD) Subsidiaridad: El estado subsidia en defecto de entes privados (Art. 60 Constitución)",
+ c:"Pluralismo, participación, planificación y subsidiaridad",
+ o:["Universalidad, solidaridad, igualdad y calidad","Legalidad, publicidad, eficacia y control","Centralización, jerarquía, autonomía y descentralización"],
+ k:[["pluralismo"],["participacion"],["planificacion"],["subsidiari"]],t:"Subsidiaridad se apoya en el Art. 60 de la Constitución.",m:"«4 P-S»: Pluralismo, Participación, Planificación… y Subsidiaridad."},
+{s:"cal",a:"Subsidiaridad",q:"¿Qué significa la subsidiaridad en la administración de la seguridad social y en qué artículo se basa?",
+ r:"D) Subsidiaridad: El estado subsidia en defecto de entes privados (Art. 60 Constitución)",
+ c:"El Estado subsidia en defecto de entes privados (Art. 60 de la Constitución)",
+ o:["El Estado lo hace todo (Art. 10)","Los privados subsidian al Estado (Art. 11)","Los trabajadores gestionan el sistema (Art. 12)"],
+ k:[["subsidia"],["defecto","privados"],["60"]],t:"",m:"«Si el privado no llega, el Estado entra (Art. 60)»."},
+{s:"cal",a:"Exp. 0048-2005-PI/TC",q:"¿Qué dice el TC (Exp. N.° 0048-2005-PI/TC, fund. 37) sobre el principio de solidaridad?",
+ r:"El principio de solidaridad, directamente relacionado con la naturaleza misma del Estado Social y Democrático de Derecho, está en la base misma de nuestro sistema jurídico, que ha puesto al hombre y no a la empresa ni a la economía, en el punto central de su ethos organizativo.",
+ c:"Que está en la base del sistema jurídico, que pone al hombre y no a la empresa ni a la economía en el centro",
+ o:["Que la empresa es el centro del sistema","Que la solidaridad es opcional","Que solo aplica a las AFP"],
+ k:[["estado social"],["hombre","ser humano","persona"],["no a la empresa","empresa","economia"]],
+ t:"Cita el Art. 1 de la Constitución: la defensa de la persona humana y el respeto de su dignidad son el fin supremo.",
+ m:"«0048: el Hombre en el centro, no la empresa»."},
+{s:"cal",a:"Exp. 0048-2005-PI/TC",q:"Según el TC, cuando entran en conflicto la rentabilidad de grupos económicos y el bienestar colectivo, ¿qué debe preferirse?",
+ r:"La interpretación que de la Constitución se haga debe preferir el bienestar de todos y la preservación de la especie, así como también de las demás especies.",
+ c:"El bienestar de todos y la preservación de la especie",
+ o:["La rentabilidad de los grupos económicos","La libertad de empresa","El interés del Estado"],
+ k:[["bienestar"],["especie","todos"]],t:"",m:"«Bienestar le gana a la Billetera»."},
+{s:"cal",a:"Morales Saravia",q:"Según Morales Saravia, ¿cuál es nuestro modelo económico y qué lugar tiene la seguridad social?",
+ r:"Nuestro modelo económico es el de una economía social de mercado, consustancial a nuestro Estado social y democrático de derecho, y no una economía neoliberal o economía de mercado pura. La seguridad social (pensiones y prestaciones de salud) constituye uno de los elementos básicos del Estado social y democrático de derecho y de la economía social de mercado diseñados por la Constitución.",
+ c:"Economía social de mercado (no neoliberal); la seguridad social es uno de sus elementos básicos",
+ o:["Economía de mercado pura; la seguridad social es secundaria","Economía planificada; la seguridad social es estatal","Economía neoliberal; la seguridad social es privada"],
+ k:[["economia social de mercado","social de mercado"],["no neoliberal","neoliberal","pura"],["elemento basico","basico"]],t:"Relacionado con el Art. 58 de la Constitución.",m:"«Morales = Mercado Social (Art. 58)»."},
+{s:"cal",a:"Importancia",q:"¿Por qué es importante la seguridad social?",
+ r:"La Seguridad Social es muy importante, porque nos protege ante contingencias o sucesos que nos puedan ocurrir durante el transcurso de nuestras vidas (enfermedad muerte, accidente, vejez, maternidad desempleo, nacimiento etc.) y con ello brindar bienestar personal, una mejor calidad de vida para toda la familia.",
+ c:"Porque nos protege ante contingencias de la vida y brinda bienestar personal y una mejor calidad de vida para la familia",
+ o:["Porque recauda impuestos","Porque reemplaza al sueldo","Porque solo protege a los jubilados"],
+ k:[["protege"],["contingencia","suceso"],["bienestar","calidad de vida"]],t:"",m:"«Paraguas para la vida y la familia»."},
+// ================= DERECHO A LA SALUD Y SISTEMA =================
+{s:"tac",a:"Art. 7 y 9 Const.",q:"¿Dónde reconoce la Constitución el derecho a la salud?",
+ r:"La salud es un derecho humano fundamental, reconocido asi en la Constitución Art. 7: “Todos tienen derecho a la protección de la salud”. El articulo 9 Const. Reconoce el derecho a la protección en salud relacionado fundamentalmente a la asistencia en salud que debe brindar el estado.",
+ c:"Art. 7: «Todos tienen derecho a la protección de la salud»; Art. 9: asistencia en salud que debe brindar el Estado",
+ o:["Art. 10 y 11","Art. 12 y 58","Art. 1 y 2"],
+ k:[["7"],["9"],["proteccion de la salud"]],t:"",m:"«7 y 9: salud en impares»."},
+{s:"tac",a:"Importancia",q:"¿Por qué es importante el derecho a la salud?",
+ r:"El derecho a la salud esta relacionado con la vida, el bienestar, la felicidad de las personas. Después del derecho a la vida se posibilita el ejercicio de los demás derechos reconocidos por la Constitución: educación, libertad, trabajo, entre otros.",
+ c:"Se relaciona con la vida, el bienestar y la felicidad; después del derecho a la vida posibilita el ejercicio de los demás derechos",
+ o:["Porque genera empleo","Porque lo exige la OIT","Porque financia las pensiones"],
+ k:[["vida"],["bienestar","felicidad"],["demas derechos","ejercicio"]],t:"",m:"«Sin salud no hay nada más»."},
+{s:"tac",a:"Derecho a la salud",q:"¿Qué se busca con el derecho humano fundamental a la seguridad social en salud?",
+ r:"Se busca que las personas gocen de un estado de bienestar físico, psíquico y social, evitando la disminución de sus capacidades, así como garantizar su financiamiento entendiéndose como una inversión y no como un gasto. Por ello, se necesita de la implementación de una estructura del sistema de protección social en salud, encaminada a proveer las prestaciones de salud, es decir el acceso a la atención médica y subsidios.",
+ c:"Que las personas gocen de bienestar físico, psíquico y social, y garantizar su financiamiento como una inversión y no como un gasto",
+ o:["Reducir el gasto público en salud","Privatizar todos los hospitales","Que solo los trabajadores formales accedan"],
+ k:[["fisico","psiquico","social","bienestar"],["inversion"],["no como un gasto","gasto"]],t:"",m:"«Salud = Inversión, no Gasto»."},
+{s:"tac",a:"Estructura",q:"¿Cuáles son los tres regímenes de la seguridad social en salud y quién gestiona cada uno?",
+ r:"Contributivo: Seguro Social de Salud – EsSalud; Seguro de salud privado a través de Empresas Prestadoras de Salud EPS.\nSemicontributivo: SIS independiente.\nNo contributivo (subsidiado): SIS gratuito.\nSupervisión a cargo de la Superintendencia Nacional de Salud (SUSALUD).",
+ c:"Contributivo (EsSalud y EPS), semicontributivo (SIS independiente) y no contributivo/subsidiado (SIS gratuito)",
+ o:["Público (MINSA), privado (AFP) y mixto (ONP)","Obligatorio (ONP), voluntario (AFP) y especial (FFAA)","Urbano, rural y nacional"],
+ k:[["contributivo"],["semicontributivo","semi"],["subsidiado","no contributivo"],["sis"]],
+ t:"Todo bajo supervisión de SUSALUD.",m:"«Pago todo, pago algo, no pago»: Contributivo, Semi, Subsidiado."},
+{s:"tac",a:"Estructura",q:"En el régimen contributivo, ¿cómo se financia EsSalud?",
+ r:"Contribución del 9% a cargo de los empleadores (el asegurado no realiza contribución alguna). El pensionista debe integrar el 4% de la pensión que percibe. Lo trabajadores independientes contribuyen una tasa variable en función del plan elegido. El Gobierno cotiza como empleador (9% de contribución).",
+ c:"9% a cargo del empleador (el trabajador no aporta), 4% de la pensión del pensionista, tasa variable para independientes; el Gobierno cotiza 9% como empleador",
+ o:["9% lo paga el trabajador","4% el empleador y 9% el pensionista","13% compartido entre empleador y trabajador"],
+ k:[["9","nueve"],["empleador"],["4","cuatro"],["pensionista"]],t:"",m:"«9 el jefe, 4 el abuelo»."},
+{s:"tac",a:"Estructura",q:"¿Qué población beneficia el régimen semicontributivo y el subsidiado, y cómo se financian?",
+ r:"Semicontributivo (SIS independiente): Trabajadores independientes y de microempresas. Pago de una cuota de recuperación de montos variables y financiamiento público parcial.\nNo contributivo (SIS gratuito): Población en pobreza y en pobreza extrema. Estado se hace cargo del costo de los seguros de salud. Financiamiento público total.",
+ c:"Semicontributivo: independientes y microempresas, con cuota variable y financiamiento público parcial; Subsidiado: pobreza y pobreza extrema, con financiamiento público total",
+ o:["Semicontributivo: trabajadores formales; Subsidiado: pensionistas","Ambos con financiamiento privado","Semicontributivo: FFAA; Subsidiado: EPS"],
+ k:[["independiente","microempresa"],["parcial"],["pobreza"],["total"]],t:"Ambos reciben PEAS en la red de establecimientos del MINSA.",m:"«Semi = medio paga; Subsidiado = Estado paga todo»."},
+{s:"tac",a:"SUSALUD",q:"¿Qué función tiene SUSALUD?",
+ r:"La función de supervisar el sistema de salud es ejercida por la Superintendencia Nacional de Salud (SUSALUD), que se encuentra encargada de registrar, autorizar, supervisar y regular a las instituciones administradoras de fondos de aseguramiento en salud, así como supervisar a las instituciones prestadoras de servicios de salud en el ámbito de su competencia. Tiene facultades sancionatorias.",
+ c:"Supervisar el sistema de salud: registrar, autorizar, supervisar y regular a las IAFAS y supervisar a las IPRESS; tiene facultades sancionatorias",
+ o:["Administrar las pensiones del SNP","Prestar atención médica directa","Recaudar los aportes de EsSalud"],
+ k:[["supervis"],["registrar","autorizar","regular"],["iafas","ipress","instituciones"],["sancion"]],
+ t:"Antes se llamaba SEPS y luego SUNASA.",m:"«SUSALUD = Supervisa, Registra, Autoriza y Sanciona»."},
+{s:"tac",a:"Modelo complementario",q:"Según el modelo complementario del sistema de salud, ¿qué entidades integran cada régimen del aseguramiento universal?",
+ r:"Régimen contributivo: Seguro Social de Salud (EsSalud), Servicios Sanitarios de las Fuerzas Policiales, Servicios Sanitarios de las Fuerzas Armadas.\nRégimen semicontributivo: Planes de salud muy básicos.\nRégimen subsidiado: Ministerio de Salud, a través del Seguro Integral de Salud (SIS).\nSUSALUD tiene la función de supervisar el sistema de salud.",
+ c:"Contributivo: EsSalud y sanidades de FF.PP. y FF.AA.; semicontributivo: planes muy básicos; subsidiado: MINSA a través del SIS",
+ o:["Contributivo: SIS; subsidiado: EsSalud","Contributivo: AFP; semicontributivo: ONP","Todos a cargo de las EPS"],
+ k:[["essalud"],["fuerzas","sanidad","policiales","armadas"],["basicos"],["sis"]],t:"",m:"«Uniformados y EsSalud pagan; el SIS es del MINSA»."},
+{s:"tac",a:"Esquema SNS",q:"En el esquema del Sistema Nacional de Salud, ¿quién es el rector y quién el supervisor?",
+ r:"RECTOR: Ministerio de Salud. SUPERVISOR: Superintendencia Nacional de Salud.",
+ c:"Rector: Ministerio de Salud; Supervisor: Superintendencia Nacional de Salud (SUSALUD)",
+ o:["Rector: EsSalud; Supervisor: SBS","Rector: SUSALUD; Supervisor: MINSA","Rector: MTPE; Supervisor: SUNAFIL"],
+ k:[["ministerio de salud","minsa"],["susalud","superintendencia"]],t:"IAFAS: SIS, FFPP, FFAA, EsSalud, Cías. Seg. EPS/Prepagas/Autoseguros.",m:"«MINSA Manda, SUSALUD Supervisa»."},
+{s:"tac",a:"Esquema de la SS",q:"Según el esquema de la seguridad social en el Perú, ¿qué cubre cada gestor de pensiones y del trabajo de riesgo?",
+ r:"PENSIONES: ONP – Sistema Nacional de Pensiones (SNP): Invalidez, vejez, Sobrevivencia, gastos de sepelio. Contributivo – sistema de reparto solidario (Aportes del Trabajador). AFP – Sistema Privado de Pensiones (SPP): Invalidez, vejez, Sobrevivencia, gastos de sepelio. Contributivo – sistema de capitalización individual (Aportes del Trabajador).\nTRABAJO DE RIESGO: EsSalud o EPS: Asistencia médica. ONP o Compañía Privada de Seguros: Prestaciones económicas (Invalidez y Sobrevivencia). Contributivo (Aportes del Empleador).",
+ c:"ONP: reparto solidario; AFP: capitalización individual (ambas con aportes del trabajador); Trabajo de riesgo: EsSalud/EPS (asistencia médica) y ONP/aseguradora (invalidez y sobrevivencia), con aportes del empleador",
+ o:["ONP: capitalización individual; AFP: reparto solidario","Trabajo de riesgo con aportes del trabajador","Pensiones con aportes del empleador"],
+ k:[["reparto"],["capitalizacion"],["trabajador"],["empleador"]],t:"Pensiones las paga el TRABAJADOR; el SCTR lo paga el EMPLEADOR.",m:"«ONP = Olla común; AFP = Alcancía Personal»."},
+{s:"tac",a:"Centros de atención",q:"Diferencia entre centros de atención ambulatoria y centros asistenciales de hospitalización.",
+ r:"Centros de atención ambulatoria: Los centros preventivos asistenciales ambulatorios, tales como las postas sanitarias, las postas médicas, los puestos asistenciales rurales y los policlínicos están dedicados a consultas externas.\nCentros asistenciales de hospitalización: funcionan para la atención médica general y especializada, además de alta especialización, como los hospitales zonales, los hospitales regionales y los hospitales centrales. Asimismo, podemos encontrar centros asistenciales hospitalarios para cuidados mínimos y de hospitalización.",
+ c:"Ambulatorios (postas, puestos rurales, policlínicos): consultas externas; Hospitalización (hospitales zonales, regionales y centrales): atención general, especializada y de alta especialización",
+ o:["Ambulatorios: cirugías complejas; Hospitalización: solo consultas","Son lo mismo","Ambulatorios: solo para pensionistas"],
+ k:[["posta","policlinico","consulta"],["hospital","zonal","regional","central","especializ"]],t:"",m:"«Ambulatorio = vas y vuelves; Hospital = te quedas»."},
+// ================= ASEGURAMIENTO UNIVERSAL =================
+{s:"ins",a:"Ley 29344",q:"¿Cuál es el objeto de la Ley N.° 29344, Ley Marco de Aseguramiento Universal en Salud?",
+ r:"Tiene por objeto establecer el marco normativo del aseguramiento universal en salud, a fin de garantizar el derecho pleno y progresivo de toda persona a la seguridad social en salud, así como normar el acceso y las funciones de regulación, financiamiento, prestación y supervisión del aseguramiento.",
+ c:"Establecer el marco normativo del aseguramiento universal en salud para garantizar el derecho pleno y progresivo de toda persona a la seguridad social en salud",
+ o:["Crear el SCTR","Crear EsSalud","Regular las AFP"],
+ k:[["marco normativo","aseguramiento universal"],["pleno","progresivo"],["regulacion","financiamiento","prestacion","supervision"]],
+ t:"Funciones: regulación, financiamiento, prestación y supervisión.",m:"«29344 = AUS (Aseguramiento Universal en Salud)»."},
+{s:"ins",a:"Art. 2 Ley 29344",q:"¿Cuál es el ámbito de aplicación de la Ley 29344 (Art. 2)?",
+ r:"La presente Ley es aplicable a todas las instituciones públicas, privadas y mixtas vinculadas al proceso de aseguramiento universal en salud y comprendidas en el Capítulo II, en todo el territorio nacional.",
+ c:"Todas las instituciones públicas, privadas y mixtas vinculadas al aseguramiento universal en salud, en todo el territorio nacional",
+ o:["Solo las entidades públicas","Solo EsSalud","Solo Lima Metropolitana"],
+ k:[["publicas","privadas","mixtas"],["territorio nacional","todo el territorio"]],t:"",m:"«Público, privado o mixto, en todo el Perú»."},
+{s:"ins",a:"Art. 3 Ley 29344",q:"¿Qué es el aseguramiento universal en salud (Art. 3)?",
+ r:"El aseguramiento universal en salud es un proceso orientado a lograr que toda la población residente en el territorio nacional disponga de un seguro de salud que le permita acceder a un conjunto de prestaciones de salud de carácter preventivo, promocional, recuperativo y de rehabilitación, en condiciones adecuadas de eficiencia, equidad, oportunidad, calidad y dignidad, sobre la base del Plan Esencial de Aseguramiento en Salud (PEAS).",
+ c:"Un proceso para que toda la población residente disponga de un seguro de salud con prestaciones preventivas, promocionales, recuperativas y de rehabilitación, sobre la base del PEAS",
+ o:["Un seguro privado obligatorio","Un subsidio por incapacidad temporal","Un fondo de pensiones"],
+ k:[["proceso"],["toda la poblacion","residente"],["seguro de salud"],["peas"]],t:"",m:"«Que nadie se quede sin seguro»."},
+{s:"ins",a:"Arts. 6–9",q:"¿Cuáles son los agentes vinculados al proceso de aseguramiento universal en salud?",
+ r:"Órgano Rector: MINSA\nIAFAS (Instituciones administradoras de fondos de aseguramiento en salud)\nIPRESS (Instituciones prestadoras de servicios de salud)\nInstitución Supervisora: SUNASA hoy SUSALUD",
+ c:"Órgano rector: MINSA; IAFAS; IPRESS; institución supervisora: SUNASA, hoy SUSALUD",
+ o:["ONP, AFP, SBS y MEF","EsSalud, SUNAT, SUNAFIL y MTPE","EPS, SIS, INPE y PNP"],
+ k:[["minsa","rector"],["iafas"],["ipress"],["susalud","sunasa"]],
+ t:"IAFAS = administran los FONDOS (pagan). IPRESS = PRESTAN el servicio (atienden).",
+ m:"«IAFAS = Administra Fondos; IPRESS = Presta Servicios»."},
+{s:"ins",a:"IAFAS / IPRESS",q:"¿Qué significan las siglas IAFAS e IPRESS y qué entidades son cada una?",
+ r:"IAFAS: Instituciones Administradoras de Fondos de Aseguramiento en Salud (EsSalud – EPS, SIS, PNP, FFAA, Autoseguros, Seguros privados, Prepagas).\nIPRESS: Instituciones Prestadoras de Servicios de Salud (MINSA – EsSalud, Gobiernos regionales o locales, Empresas privadas).",
+ c:"IAFAS: Instituciones Administradoras de Fondos de Aseguramiento en Salud; IPRESS: Instituciones Prestadoras de Servicios de Salud",
+ o:["IAFAS: Instituto de Atención Familiar; IPRESS: Instituto de Prensa","IAFAS: prestan servicios; IPRESS: administran fondos","Son sinónimos"],
+ k:[["administradoras","fondos"],["prestadoras","servicios"]],t:"",m:"«La A de IAFAS = Administra; la P de IPRESS = Presta»."},
+{s:"ins",a:"Planes",q:"¿Qué planes de aseguramiento en salud establece la Ley 29344?",
+ r:"PEAS Plan esencial de aseguramiento en salud Art. 13\nPlanes complementarios Art. 17\nPlanes específicos art. 18",
+ c:"PEAS (Art. 13), planes complementarios (Art. 17) y planes específicos (Art. 18)",
+ o:["Plan básico, plan premium y plan oro","Plan contributivo, semicontributivo y subsidiado","Plan nacional, regional y local"],
+ k:[["peas","esencial"],["complementario"],["especifico"]],t:"",m:"«13-17-18: Esencial, Complementario, Específico» → «E-C-E»."},
+{s:"ins",a:"PEAS",q:"¿Qué es el PEAS?",
+ r:"Es el plan mínimo de beneficios. Contiene la lista priorizada de condiciones asegurables e intervenciones que como mínimo son financiadas a todos los asegurados en el país (régimen subsidiado, semicontributivo y contributivo). Debe ser ofertado por la totalidad de las instituciones administradoras de fondos de aseguramiento en salud (IAFAS) registradas antes SUSALUD.",
+ c:"El plan mínimo de beneficios: lista priorizada de condiciones asegurables e intervenciones financiadas como mínimo a todos los asegurados; lo deben ofertar todas las IAFAS",
+ o:["Un plan opcional solo para EsSalud","Un plan de pensiones","El plan máximo de beneficios"],
+ k:[["minimo"],["lista priorizada","condiciones asegurables"],["todos los asegurados"],["iafas"]],t:"",m:"«PEAS = Piso Esencial: lo mínimo para todos»."},
+{s:"ins",a:"PEAS",q:"¿Qué condiciones asegurables contiene el PEAS y cuántas condiciones médicas en total?",
+ r:"Condiciones asegurables de la persona sana: recién nacido, recién nacido expuesto a VIH, niño, adolescente, joven, adulto y adulto mayor sano; gestante con embarazo, parto y puerperio normal; y gestante menor de 18 años y mayor de 35.\nCondiciones asegurables de la persona con enfermedad: gestantes con alguna enfermedad, recién nacido afectado por el parto, paladar hendido, desnutrición, anemia, enfermedad isquémica del corazón, salud mental, etc. (153 condiciones médicas en total).",
+ c:"Condiciones de la persona sana y de la persona con enfermedad; 153 condiciones médicas en total",
+ o:["Solo enfermedades crónicas; 50 condiciones","Solo emergencias; 100 condiciones","Solo maternidad; 20 condiciones"],
+ k:[["sana"],["enfermedad"],["153"]],t:"",m:"«153 = 1 plan, 5 vidas, 3 regímenes»."},
+{s:"ins",a:"PEAS",q:"¿Qué norma actualizó el PEAS vigente y quiénes deben aplicarlo obligatoriamente?",
+ r:"El PEAS vigente se actualizó mediante Decreto Supremo 023-2021-SA. Debe ser aplicado obligatoriamente por las Instituciones Administradoras de Fondos de Aseguramiento en Salud (Iafas), Instituciones Prestadoras de Servicios de Salud (Ipress) y Unidades de Gestión de Ipress (Ugipress).",
+ c:"El D.S. 023-2021-SA; lo aplican obligatoriamente las IAFAS, IPRESS y UGIPRESS",
+ o:["El D.S. 009-97-SA; solo EsSalud","La Ley 26790; solo el MINSA","El D.S. 003-98-SA; solo las EPS"],
+ k:[["023-2021","023 2021","2021"],["iafas"],["ipress"],["ugipress"]],t:"",m:"«PEAS 2021, versión 023»."},
+{s:"ins",a:"Anexo 4 · Exclusiones",q:"¿Qué no cubre el PEAS (exclusiones y limitaciones)?",
+ r:"Las condiciones PEAS no cubren ortesis ni prótesis. Ni para condiciones PEAS ni para Complementarias se cubren: curas de reposo o sueño, daños derivados de lesiones autoinfligidas, lentes de contacto o gafas, cirugía plástica, odontología estética, ortodoncia ni procedimientos de naturaleza cosmética, estética o suntuaria. Cirugías electivas (no recuperativas ni rehabilitadoras); Tratamientos médicos y/o quirúrgicos de obesidad; ginecomastia, gigantomastia, diástasis de músculos rectos; infertilidad y/o fertilización asistida; cambio de sexo o función sexual.",
+ c:"Ortesis y prótesis, curas de reposo, lesiones autoinfligidas, lentes, cirugía plástica, estética, obesidad, infertilidad, cambio de sexo, entre otros",
+ o:["Partos, vacunas y consultas","Anemia y desnutrición","Salud mental y enfermedad isquémica del corazón"],
+ k:[["ortesis","protesis"],["estetic","cosmetic","plastica"],["autoinflig","obesidad","infertilidad","lentes"]],t:"Anexo N° 4.",m:"«Lo estético y lo voluntario, fuera»."},
+{s:"ins",a:"Art. 17",q:"¿Qué son los planes complementarios (Art. 17) y quién los regula?",
+ r:"Las instituciones administradoras de fondos de aseguramiento en salud pueden ofrecer planes que complementen el Plan Esencial de Aseguramiento en Salud (PEAS). La regulación de estos planes así como la fiscalización del cumplimiento están a cargo de la Superintendencia Nacional de Aseguramiento en Salud.",
+ c:"Planes que las IAFAS pueden ofrecer para complementar el PEAS; los regula y fiscaliza la Superintendencia",
+ o:["Planes obligatorios del MINSA","Planes de EsSalud que reemplazan al PEAS","Planes de pensiones complementarias"],
+ k:[["complement"],["peas"],["superintendencia","susalud","sunasa"]],t:"",m:"«17 = el extra del PEAS»."},
+{s:"ins",a:"Art. 18",q:"¿Qué establece el Art. 18 sobre los planes específicos y los derechos adquiridos?",
+ r:"Los planes de aseguramiento en salud específicos del Seguro Social de Salud (EsSalud), las Sanidades de las Fuerzas Armadas y de la Sanidad de la Policía Nacional del Perú que posean mejores condiciones que el PEAS se mantienen vigentes para los nuevos afiliados. Ninguna entidad pública, privada o mixta puede invocar las normas de la presente Ley para afectar los derechos adquiridos contenidos en los planes contratados, reduciendo las intervenciones o prestaciones contenidas en ellos.",
+ c:"Los planes de EsSalud y de las sanidades de FF.AA. y PNP con mejores condiciones que el PEAS se mantienen; nadie puede usar la ley para reducir derechos adquiridos",
+ o:["Todos los planes deben reducirse al PEAS","Los derechos adquiridos pueden reducirse","Solo se mantienen los planes privados"],
+ k:[["mejores condiciones","mejores"],["mantienen","vigentes"],["derechos adquiridos"]],t:"",m:"«18: lo mejor se queda; lo ganado no se quita»."},
+{s:"ins",a:"Art. 19",q:"¿Cuáles son los regímenes de financiamiento de la seguridad social en salud (Art. 19)?",
+ r:"Régimen Contributivo: Personas que se vinculan a las IAFAS a través de un pago o cotización, sea por cuenta propia o de su empleador.\nRégimen Semicontributivo: Personas afiliadas a las IAFAS, por medio del financiamiento público parcial y aportes de los asegurados y empleadores, según corresponda.\nRégimen Subsidiado: Personas afiliadas a las IAFAS, por medio de financiamiento público total. Orientado principalmente a poblaciones más vulnerables y de menores recursos económicos. Se otorga a través del Seguro Integral de Salud.",
+ c:"Contributivo: pago o cotización; Semicontributivo: financiamiento público parcial y aportes; Subsidiado: financiamiento público total, a través del SIS",
+ o:["Contributivo: financiamiento público total; Subsidiado: cotización","Todos se financian con impuestos","Semicontributivo: solo aportes del empleador"],
+ k:[["pago","cotizacion"],["parcial"],["total"],["sis","seguro integral"]],t:"",m:"«Pagas todo, pagas parte, paga el Estado»."},
+{s:"ins",a:"Financiamiento",q:"¿Cómo se distribuye el aporte cuando el trabajador tiene EPS?",
+ r:"En cuanto a los aportes, el 2,25% de la remuneración se destina a la EPS y 6,75% se sigue aportando a Essalud.",
+ c:"2.25% a la EPS y 6.75% a EsSalud",o:["4.5% y 4.5%","3% a la EPS y 6% a EsSalud","9% a la EPS"],
+ k:[["2,25","2.25","2 25"],["6,75","6.75","6 75"]],t:"2.25 + 6.75 = 9%. La EPS se lleva la cuarta parte.",m:"«Un cuarto a la EPS, tres cuartos a EsSalud»."},
+{s:"ins",a:"Art. 20 Ley 29344",q:"¿Cuáles son las fuentes de financiamiento de los regímenes subsidiado y semicontributivo (Art. 20)?",
+ r:"1. Los recursos asignados por el Estado a la vigencia de la presente Ley, al Seguro Integral de Salud y los demás que se asignen posteriormente.\n2. Los aportes y contribuciones que realicen los afiliados al Seguro Integral de Salud, de acuerdo con el régimen de financiamiento.\n3. Los fondos que los gobiernos regionales y locales les asignen en base a la adecuación del PEAS.\n4. Otros que la ley les asigne.\nEl Estado debe incrementar progresivamente, cada año, de manera obligatoria los fondos destinados al financiamiento del régimen subsidiado y semicontributivo.",
+ c:"Recursos del Estado al SIS, aportes de los afiliados al SIS, fondos de gobiernos regionales y locales, y otros que la ley asigne; el Estado debe incrementarlos cada año",
+ o:["Solo los aportes del empleador","Los fondos de las AFP","Los impuestos municipales exclusivamente"],
+ k:[["estado","recursos"],["aportes","afiliados"],["gobiernos regionales","locales"],["incrementar","progresiv"]],t:"Son fondos intangibles destinados exclusivamente a cubrir el PEAS.",m:"«Estado, Afiliados, Regiones, Otros» → «EARO»."},
+{s:"ins",a:"Art. 21 · FISSAL",q:"¿Cómo se financian las enfermedades de alto costo no incluidas en el PEAS (Art. 21)?",
+ r:"Las enfermedades de alto costo de atención que no están incluidas en el PEAS pueden ser financiadas para la población bajo el régimen subsidiado y semicontributivo con el Fondo Intangible Solidario de Salud (FISSAL). El listado de las enfermedades que serán aseguradas deberá ser definido previamente por el Ministerio de Salud.",
+ c:"Con el Fondo Intangible Solidario de Salud (FISSAL); el listado lo define el MINSA",
+ o:["Con el PEAS","Con los aportes a EsSalud","Con el SCTR"],
+ k:[["fissal","fondo intangible solidario"],["minsa","ministerio de salud"]],t:"",m:"«FISSAL = Fondo para lo Caro»."},
+{s:"ins",a:"SIS",q:"¿Cuántos afiliados tenía el SIS a enero de 2018 y cómo se distribuían?",
+ r:"Total de afiliados - SIS: a enero del 2018 - 16,501,939. SIS subsidiado (personas de pobreza y extrema pobreza): 16,311,868 (98.85%). SIS semicontributivo: 190,071 (1.49%): SIS Emprendedor – NRUS 164,561 (86.57%); SIS Independiente 19,330 (10.16%); SIS Microempresa 6,180 (3.25%).",
+ c:"16,501,939; casi todos en el SIS subsidiado (98.85%) y 190,071 en el semicontributivo",
+ o:["5 millones, mayoría semicontributivo","1 millón, todos independientes","30 millones, mitad y mitad"],
+ k:[["16"],["subsidiado","98"],["semicontributivo","190"]],t:"El semicontributivo se divide en Emprendedor-NRUS, Independiente y Microempresa.",m:"«Casi todo el SIS es gratuito (98%)»."},
+// ================= ESSALUD Y MODERNIZACIÓN =================
+{s:"ano",a:"EsSalud",q:"¿Qué es EsSalud y sobre qué base se creó?",
+ r:"El Seguro Social de Salud (ESSALUD), que se creo sobre la base del Instituto Peruano de Seguridad Social, es un organismo publico descentralizado, con personería jurídica de derecho publico interno, adscrito al Sector Trabajo y Promoción Social, con autonomía técnica, administrativa, económica, financiera, presupuestal y contable.",
+ c:"Organismo público descentralizado, creado sobre la base del IPSS, adscrito al Sector Trabajo y Promoción Social, con autonomía técnica, administrativa, económica, financiera, presupuestal y contable",
+ o:["Órgano del MINSA creado sobre la base del SIS","Empresa privada del Sector Economía","Superintendencia adscrita a la PCM"],
+ k:[["ipss","instituto peruano"],["descentralizado","publico"],["trabajo"],["autonomia"]],
+ t:"EsSalud está adscrito a TRABAJO, no a Salud. La ONP, a Economía y Finanzas.",m:"«EsSalud trabaja en Trabajo»."},
+{s:"ano",a:"EsSalud",q:"¿Por qué los aportes a EsSalud no son impuestos ni tasas parafiscales?",
+ r:"Los aportes de los asegurados no pueden catalogarse como tasas parafiscales o como impuestos, recaudados por ahora por la SUNAT, pues las aportaciones las pagan los asegurados con un destino preciso, único e intangible: cautelar su salud personal y familiar. Los impuestos, en cambio, ingresan a la caja fiscal del Estado para darles la aplicación que juzgue conveniente.",
+ c:"Porque tienen un destino preciso, único e intangible: cautelar la salud personal y familiar; los impuestos van a la caja fiscal",
+ o:["Porque los recauda EsSalud directamente","Porque son voluntarios","Porque los paga el Estado"],
+ k:[["destino"],["intangible","unico","preciso"],["salud personal","familiar"]],t:"EsSalud es público porque presta servicios al colectivo asegurado, no porque pertenezca al Estado.",m:"«Aporte con nombre y apellido; impuesto sin dueño»."},
+{s:"ano",a:"EsSalud",q:"¿Cuál es la finalidad de EsSalud?",
+ r:"Essalud tiene por finalidad brindar prestaciones de prevención, promoción y recuperación de la salud, maternidad, prestaciones de bienestar social y promoción social, prestaciones económicas, asi como programas de extensión social y planes de salud especiales a favor de la población no asegurada y de escasos recursos todas ellas con carácter asistencial.",
+ c:"Brindar prestaciones de prevención, promoción y recuperación de la salud, maternidad, bienestar y promoción social, prestaciones económicas y programas de extensión social",
+ o:["Administrar pensiones de jubilación","Supervisar a las EPS","Recaudar impuestos"],
+ k:[["prevencion","promocion","recuperacion"],["maternidad"],["bienestar"],["economic"]],t:"",m:"«Pre-Pro-Re + Mamá + Bien + Plata»."},
+{s:"ano",a:"Población beneficiada",q:"¿Qué población protege EsSalud?",
+ r:"Los trabajadores dependientes y pensionistas, denominados asegurados regulares obligatorios. Los trabajadores independientes, denominados asegurados potestativos. Los derechohabientes, conformados por el cónyuge o concubino, hijos menores de edad e hijos mayores con incapacidad total y permanente para el trabajo.",
+ c:"Asegurados regulares (dependientes y pensionistas), potestativos (independientes) y derechohabientes (cónyuge o concubino, hijos menores e hijos mayores incapacitados)",
+ o:["Solo trabajadores dependientes","Solo personas en pobreza","Solo pensionistas"],
+ k:[["regular","dependiente","pensionista"],["potestativo","independiente"],["derechohabiente","conyuge","hijos"]],t:"",m:"«Regulares, Potestativos y Derechohabientes» → «R-P-D»."},
+{s:"ano",a:"Prestaciones económicas",q:"¿Cuáles son las prestaciones económicas de EsSalud (Art. 14)?",
+ r:"Artículo 14º.- Las prestaciones económicas comprenden los subsidios por incapacidad temporal, maternidad, lactancia y las prestaciones por sepelio.",
+ c:"Subsidios por incapacidad temporal, maternidad, lactancia y prestación por sepelio",
+ o:["Pensión de jubilación, CTS y gratificaciones","Invalidez, sobrevivencia y vejez","Desempleo, vacaciones y utilidades"],
+ k:[["incapacidad temporal","incapacidad"],["maternidad"],["lactancia"],["sepelio"]],t:"",m:"«I-M-L-S» → «Incapacitada, Mamá Lacta y Sepulta»."},
+{s:"ano",a:"Base legal",q:"¿Cuál es la base legal de la modernización de la seguridad social en salud?",
+ r:"Ley N° 26790, Ley de Modernización de la Seguridad Social en Salud. Decreto Supremo N° 009-97-SA, Reglamento, modificada por D.S. 025-2007-TR. Decreto Supremo N° 013-2019-TR: establece los detalles para el pago de los subsidios. Ley 27056, Ley de creación del Seguro Social de Salud – Essalud y su reglamento D.S. 02-99-TR. Ley de salud mental.",
+ c:"Ley 26790, D.S. 009-97-SA, D.S. 013-2019-TR (subsidios), Ley 27056 (creación de EsSalud) y su reglamento D.S. 02-99-TR, Ley de salud mental",
+ o:["Ley 29783 y D.S. 005-2012-TR","D.L. 19990 y D.L. 25897","Ley 30367 y Ley 26644"],
+ k:[["26790"],["009-97","009 97"],["013-2019","013 2019"],["27056"]],t:"",m:"«26790 la madre, 27056 crea EsSalud, 013-2019 paga subsidios»."},
+{s:"ano",a:"Ley 27056",q:"¿Qué ley creó EsSalud y cuál es su reglamento?",
+ r:"Ley 27056, Ley de creación del Seguro Social de Salud – Essalud y su reglamento D.S. 02-99-TR",
+ c:"La Ley 27056, reglamentada por el D.S. 002-99-TR",o:["La Ley 26790","La Ley 29344","El D.L. 19990"],
+ k:[["27056"],["02-99","002-99","02 99"]],t:"",m:"«27056: nace EsSalud»."},
+{s:"ano",a:"Art. 3 D.S. 009-97-SA",q:"Según el Art. 3 del D.S. 009-97-SA, ¿qué otorga el Seguro Social en Salud?",
+ r:"Artículo 3º.- El Seguro Social en Salud otorga cobertura a sus asegurados brindándoles prestaciones de prevención, promoción, recuperación y subsidios, para la preservación de salud y el bienestar social. Está a cargo del Instituto Peruano de Seguridad Social (IPSS) y se complementa con los planes de salud brindados por las Entidades Empleadoras ya sea en establecimientos propios o con planes contratados con EPS debidamente constituidas. Su funcionamiento es financiado con sus propios recursos.",
+ c:"Prestaciones de prevención, promoción, recuperación y subsidios; a cargo del IPSS y complementado con planes del empleador o de EPS; financiado con recursos propios",
+ o:["Pensiones de jubilación a cargo de la ONP","Subsidios solo para independientes","Atención gratuita financiada con impuestos"],
+ k:[["prevencion","promocion","recuperacion"],["subsidio"],["ipss","essalud"],["propios recursos","propios"]],t:"",m:"«Pre-Pro-Re-Sub»."},
+{s:"ano",a:"Art. 4",q:"¿Cuáles son los recursos del IPSS (Art. 4)?",
+ r:"a) Los aportes de sus afiliados, incluyendo los recargos, reajustes, intereses y multas provenientes de su recaudación.\nb) Sus reservas e inversiones.\nc) Los ingresos provenientes de la inversión de sus recursos.\nd) Los demás que adquiera con arreglo a Ley.",
+ c:"Aportes de afiliados (con recargos, reajustes, intereses y multas), reservas e inversiones, ingresos por inversión y los demás que adquiera conforme a ley",
+ o:["Impuestos generales y donaciones","Transferencias del MEF exclusivamente","Aportes del SIS"],
+ k:[["aportes"],["reservas","inversiones"],["ingresos"]],t:"",m:"«Aportes, Reservas, Inversiones y Otros»."},
+{s:"ano",a:"Art. 5",q:"¿Qué establece el Art. 5 sobre la intangibilidad de los recursos de EsSalud?",
+ r:"De conformidad con el Artículo 12º de la Constitución, los recursos son intangibles. Ninguna autoridad puede disponer medidas cautelares ni de ejecución sobre ellos. Sólo pueden ser empleados en la administración, producción, generación de infraestructura, otorgamiento de prestaciones, en la constitución de reservas técnicas y en las inversiones o colocaciones que sean necesarias para su adecuada rentabilidad.",
+ c:"Son intangibles (Art. 12 Const.): ninguna autoridad puede disponer medidas cautelares ni de ejecución sobre ellos",
+ o:["Pueden embargarse por deudas","Pueden destinarse a cualquier gasto del Estado","Solo son intangibles las reservas"],
+ k:[["intangible"],["cautelar","ejecucion","embargo"],["12"]],t:"",m:"«Intangible = no se embarga»."},
+{s:"ano",a:"Art. 7",q:"¿Quiénes son asegurados del Seguro Social de Salud y quiénes son afiliados regulares (Art. 7)?",
+ r:"Son asegurados del Seguro Social de Salud los afiliados regulares y potestativos y sus derechohabientes. Son afiliados regulares: los trabajadores activos que laboran bajo relación de dependencia o en calidad de socios de cooperativas de trabajadores, y los pensionistas que reciben pensión de jubilación, incapacidad o sobrevivencia. Las personas que no reúnen los requisitos de afiliación regular se afilian bajo la modalidad de asegurados potestativos.",
+ c:"Afiliados regulares, potestativos y derechohabientes; regulares: trabajadores dependientes, socios de cooperativas y pensionistas",
+ o:["Solo los trabajadores con contrato indefinido","Solo los afiliados al SIS","Solo los pensionistas de la ONP"],
+ k:[["regulares"],["potestativos"],["derechohabientes"],["dependencia","cooperativa","pensionista"]],t:"",m:"«Regular = el que tiene jefe o pensión»."},
+{s:"ano",a:"Arts. 31–32",q:"¿Quién afilia a los asegurados regulares y qué obligación tienen las entidades empleadoras (Arts. 31 y 32)?",
+ r:"Artículo 31º.- Los asegurados regulares son afiliados por las Entidades Empleadoras respectivas a Essalud. Artículo 32º.- Las Entidades Empleadoras tienen la obligación de registrarse como tales ante el ESSALUD y realizar la inscripción de los afiliados regulares que de ellas dependan.",
+ c:"Los afilia la entidad empleadora, que debe registrarse ante EsSalud e inscribir a sus afiliados regulares",
+ o:["Se afilian ellos mismos en la ONP","Los afilia el MINSA","Los afilia SUSALUD"],
+ k:[["empleador","entidades empleadoras"],["registrar","inscripcion","inscribir"]],t:"",m:"«El jefe te afilia»."},
+{s:"ano",a:"Art. 33",q:"¿Cuánto es el aporte de los afiliados regulares en actividad y de los pensionistas, y quién lo paga (Art. 33)?",
+ r:"El aporte de los afiliados regulares en actividad equivale al 9% de la remuneración o ingreso. Es de cargo obligatorio de la Entidad Empleadora que debe declararlos y pagarlos mensualmente, sin efectuar retención alguna al trabajador, dentro de los primeros cinco días del mes siguiente. El aporte de los pensionistas equivale al 4% de la pensión. Es de cargo del pensionista, siendo responsabilidad de la entidad empleadora, de la ONP o de la AFP de afiliación, la retención, declaración y pago dentro de los primeros cinco días del mes siguiente.",
+ c:"Activos: 9% a cargo del empleador sin retención al trabajador; pensionistas: 4% a su cargo (retiene la ONP, AFP o empleador); se paga en los primeros 5 días del mes siguiente",
+ o:["Activos: 4%; pensionistas: 9%","Activos: 9% descontado al trabajador","Ambos 13% pagado por el Estado"],
+ k:[["9","nueve"],["empleador"],["4","cuatro"],["cinco","5"]],t:"IPSS ejerce la cobranza coactiva de los aportes impagos.",m:"«9 del jefe, 4 del abuelo, antes del día 5»."},
+{s:"ano",a:"Art. 34",q:"¿Qué comprende la cobertura del Seguro Social de Salud para afiliados regulares (Art. 34)?",
+ r:"La cobertura comprende las prestaciones de la capa simple referidas en el Anexo 1 y las prestaciones de la capa compleja. Los asegurados regulares en actividad tienen derecho a las prestaciones de primera capa a cargo del IPSS o de la Entidad Empleadora a través de servicios propios o de planes contratados con una EPS; así como a las prestaciones de la segunda capa y subsidios económicos a cargo del IPSS. Los afiliados regulares pensionistas tienen derecho a la integridad de las prestaciones de salud de la primera y segunda capas, así como la Prestación por Sepelio; todas a cargo del IPSS.",
+ c:"Capa simple (Anexo 1) y capa compleja; los activos pueden recibir la capa simple por EPS, pero la compleja y los subsidios son del IPSS; los pensionistas reciben todo del IPSS",
+ o:["Solo la capa simple a cargo de la EPS","Los pensionistas reciben la capa compleja de la EPS","Los subsidios los paga la EPS"],
+ k:[["capa simple","primera capa"],["capa compleja","segunda capa"],["eps"],["ipss","essalud"]],t:"",m:"«La EPS solo ve lo simple; lo complejo y los subsidios, EsSalud»."},
+{s:"ano",a:"Capas",q:"Diferencia entre capa simple y capa compleja.",
+ r:"Capa Simple, al conjunto de intervenciones de salud de mayor frecuencia y menor complejidad detalladas en el Anexo 1. Pueden ser prestadas por el IPSS o por las Entidades Empleadoras a través de servicios propios o de planes contratados con una Entidad Prestadora de Salud.\nCapa Compleja, al conjunto de intervenciones de salud de menor frecuencia y mayor complejidad que no se encuentran en el Anexo 1. Son de cargo del IPSS.",
+ c:"Simple: mayor frecuencia y menor complejidad (Anexo 1), por IPSS o EPS; Compleja: menor frecuencia y mayor complejidad, solo a cargo del IPSS",
+ o:["Simple: menor frecuencia; Compleja: mayor frecuencia","Ambas a cargo de la EPS","Simple: solo IPSS; Compleja: solo EPS"],
+ k:[["mayor frecuencia","menor complejidad"],["anexo 1"],["menor frecuencia","mayor complejidad"],["ipss","essalud"]],t:"",m:"«Simple = Seguido y Sencillo; Compleja = Rara y Difícil (solo EsSalud)»."},
+{s:"ano",a:"Arts. 11–13",q:"¿Cuáles son las prestaciones preventivas y promocionales, de recuperación y de bienestar (Arts. 11, 12 y 13)?",
+ r:"Art. 11 Preventivas y promocionales: educación para la salud; evaluación y control de riesgos; inmunizaciones.\nArt. 12 Recuperación: atención médica, tanto ambulatoria como de hospitalización; medicinas e insumos médicos; prótesis y aparatos ortopédicos imprescindibles; servicios de rehabilitación.\nArt. 13 Bienestar y promoción social: actividades de proyección, ayuda social y de rehabilitación para el trabajo, orientadas a la promoción de la persona y protección de su salud.",
+ c:"Preventivas: educación, control de riesgos e inmunizaciones; Recuperación: atención médica, medicinas, prótesis y rehabilitación; Bienestar: proyección, ayuda social y rehabilitación para el trabajo",
+ o:["Preventivas: subsidios; Recuperación: sepelio","Preventivas: cirugías; Recuperación: vacunas","Todas son prestaciones económicas"],
+ k:[["educacion","inmunizacion","riesgos"],["atencion medica","medicinas","protesis","rehabilitacion"],["proyeccion","ayuda social"]],t:"Las preventivas son PRIORITARIAS.",m:"«Prevenir (vacunas), Curar (médico), Promover (ayuda social)»."},
+{s:"ano",a:"Maternidad",q:"¿En qué consiste la prestación de maternidad?",
+ r:"La prestación de maternidad consiste en el cuidado de la salud de la madre gestante y la atención del parto, extendiéndose al período de puerperio y al cuidado de la salud del recién nacido.",
+ c:"Cuidado de la salud de la madre gestante y atención del parto, extendiéndose al puerperio y al cuidado del recién nacido",
+ o:["Un pago único de S/ 820","El descanso de 98 días","Solo la atención del parto"],
+ k:[["gestante","madre"],["parto"],["puerperio"],["recien nacido"]],t:"Ojo: no confundir la PRESTACIÓN de maternidad (salud) con el SUBSIDIO por maternidad (dinero).",m:"«Embarazo, Parto, Puerperio y Bebé»."},
+{s:"ano",a:"Art. 35",q:"¿Qué aportes se requieren para tener derecho a las prestaciones del Seguro Social de Salud (Art. 35)?",
+ r:"Los afiliados regulares y sus derechohabientes tienen derecho a las prestaciones siempre que cuenten con tres meses de aportación consecutivos o con cuatro no consecutivos dentro de los seis meses anteriores al mes en que se inició la causal. En el caso de maternidad, la condición es que el titular del seguro se encuentre afiliado al tiempo de la concepción. En caso de accidente basta que exista afiliación.",
+ c:"Tres meses consecutivos o cuatro no consecutivos dentro de los seis meses anteriores; en maternidad, afiliado al tiempo de la concepción; en accidente, basta la afiliación",
+ o:["12 meses consecutivos en todos los casos","Seis meses consecutivos o diez no consecutivos","No se requiere ningún aporte"],
+ k:[["tres","3"],["cuatro","4"],["seis","6"],["concepcion"],["accidente","afiliacion"]],
+ t:"La regla «3 de 6 o 4 de 6» se repite para los subsidios y para la prestación por sepelio.",
+ m:"«3 seguidos o 4 salteados en 6» → «3-4-6»."},
+{s:"ano",a:"Art. 36",q:"¿Qué pasa si el empleador no paga los aportes y ocurre un siniestro (Art. 36)?",
+ r:"Cuando la Entidad Empleadora incumpla la obligación de pago del aporte y ocurra un siniestro, el IPSS o la Entidad Prestadora de Salud que corresponda deberá cubrirlo pero tendrá derecho a exigir a aquélla el reembolso del costo de las prestaciones brindadas.",
+ c:"EsSalud o la EPS debe cubrirlo, pero puede exigir al empleador el reembolso del costo",
+ o:["El trabajador pierde la cobertura","El trabajador debe pagar la deuda","El MINSA asume el costo"],
+ k:[["cubr"],["reembolso"]],t:"",m:"«Atiende primero, cobra al jefe después»."},
+{s:"ano",a:"Art. 37 · Latencia",q:"¿Qué es el periodo de latencia por desempleo y qué requisitos tiene (Art. 37)?",
+ r:"En caso de desempleo los afiliados regulares que cuenten con un mínimo de treinta meses de aportación durante los tres años precedentes al cese y sus derechohabientes, tienen derecho a prestaciones médicas durante un periodo de latencia por desempleo de doce meses, contados a partir de la fecha de cese. Durante los primeros seis meses se mantiene el derecho a las prestaciones vigentes en el momento del cese, incluyendo la capa compleja. Durante los seis meses siguientes, la cobertura corresponderá solamente la capa compleja más las prestaciones médicas por maternidad.",
+ c:"Con 30 meses de aportes en los 3 años previos, 12 meses de cobertura: 6 meses con todo y 6 meses solo capa compleja más maternidad",
+ o:["Con 12 meses de aportes, 30 meses de cobertura","Con 6 meses de aportes, 3 meses de cobertura","No existe cobertura en desempleo"],
+ k:[["30","treinta"],["12","doce"],["seis","6"],["compleja","maternidad"]],t:"",m:"«30 aportes → 12 meses (6 + 6)»."},
+// ================= SUBSIDIOS =================
+{s:"pub",a:"Subsidios",q:"¿Quiénes tienen derecho a los subsidios y qué condiciones deben cumplir?",
+ r:"Los asegurados regulares en actividad que cumplan las siguientes condiciones: Deben acreditar tres meses de aportación consecutivos o cuatro no consecutivos dentro de los seis meses calendario anteriores al mes en el que se presenta la ocurrencia. El trabajador debe tener vínculo laboral con su empleador al momento de la ocurrencia y durante el periodo subsidiado. Si la incapacidad temporal es por accidente: basta que exista afiliación. Adicionalmente para maternidad: haber estado afiliadas al tiempo de la concepción.",
+ c:"Asegurados regulares en actividad con 3 meses consecutivos o 4 no consecutivos en los 6 meses previos y vínculo laboral; por accidente basta la afiliación; en maternidad, afiliada al tiempo de la concepción",
+ o:["Cualquier persona sin requisitos","Solo los pensionistas","Solo quienes tienen 12 meses de aportes"],
+ k:[["tres","3"],["cuatro","4"],["seis","6"],["vinculo laboral","vinculo"]],t:"",m:"«3-4-6 + vínculo»."},
+{s:"pub",a:"Incapacidad temporal",q:"¿Qué es la incapacidad temporal?",
+ r:"No existe una definición legal. La incapacidad temporal es toda lesión orgánica o funcional que impide al trabajador realizar sus labores habituales, debido a un deterioro en su salud, y que requiere de asistencia médica por un tiempo determinado, con el fin de lograr su recuperación.",
+ c:"No hay definición legal; es toda lesión orgánica o funcional que impide al trabajador realizar sus labores habituales y requiere asistencia médica por un tiempo determinado",
+ o:["La pérdida total y permanente de la capacidad de trabajo","El descanso vacacional","La jubilación anticipada"],
+ k:[["no existe una definicion legal","no hay definicion","no existe"],["lesion","impide"],["tiempo determinado","temporal","recuperacion"]],
+ t:"Es una situación transitoria certificada por EsSalud (incluye salud mental).",m:"«Temporal = vuelves cuando te recuperas»."},
+{s:"pub",a:"Subsidio por IT",q:"¿Para qué se otorga el subsidio por incapacidad temporal y a quiénes?",
+ r:"Se otorga en dinero, con el objeto de resarcir las pérdidas económicas de los asegurados regulares en actividad, (trabajadores dependientes y socios de cooperativas), derivadas de la incapacidad para el trabajo ocasionadas por el deterioro de su salud.",
+ c:"Se otorga en dinero para resarcir las pérdidas económicas de los asegurados regulares en actividad derivadas de la incapacidad por deterioro de su salud",
+ o:["Para pagar la atención médica","Para cubrir el sepelio","Para la jubilación"],
+ k:[["dinero"],["resarcir","perdidas"],["asegurados regulares","dependientes","cooperativa"]],t:"",m:"«Si no trabajas por salud, te pagan lo que pierdes»."},
+{s:"pub",a:"Periodo cubierto",q:"¿Qué periodo de la incapacidad cubre el empleador y cuál EsSalud?",
+ r:"El empleador: Cubre los primeros veinte (20) días de incapacidad. Estos veinte días cubiertos por el empleador son acumulados durante el año calendario.\nEsSalud: Cubre a partir del día 21 y hasta un plazo máximo de once meses y diez días consecutivos (340 días), o hasta 18 meses no consecutivos (540 días) en el curso de 36 meses (1,080 días).",
+ c:"Empleador: primeros 20 días (acumulados en el año); EsSalud: desde el día 21 hasta 340 días consecutivos o 540 no consecutivos en 36 meses",
+ o:["Empleador: 30 días; EsSalud: hasta 1 año","EsSalud desde el día 1","Empleador: 10 días; EsSalud: 180 días"],
+ k:[["20","veinte"],["21"],["340","once meses"],["540","18"]],
+ t:"¡Muy preguntado! 20 días el jefe; desde el 21, EsSalud; tope 340 consecutivos o 540 no consecutivos en 1,080 días.",
+ m:"«20 el jefe, 340 EsSalud (11 meses y 10 días)»."},
+{s:"pub",a:"Comisiones médicas",q:"¿Cuándo se solicita obligatoriamente la evaluación de la comisión médica y qué pasa según el resultado?",
+ r:"A los 150 días consecutivos de incapacidad, o a los 310 días no consecutivos en un lapso de 720 días, se solicita evaluación obligatoriamente. Si se determina incapacidad permanente: EsSalud pagará el subsidio hasta la fecha de notificación del dictamen de la comisión médica teniendo en cuenta los 340 días consecutivos y 540 días no consecutivos, según sea el caso. Si se determina que es temporal: EsSalud reconocerá el pago de subsidio hasta la fecha de alta.",
+ c:"A los 150 días consecutivos o 310 no consecutivos en 720 días; si es permanente, paga hasta la notificación del dictamen; si es temporal, hasta el alta",
+ o:["A los 20 días; si es permanente se paga de por vida","A los 340 días; siempre hasta el alta","A los 30 días; no hay consecuencias"],
+ k:[["150"],["310"],["720"],["dictamen","notificacion"],["alta"]],t:"",m:"«150 seguidos o 310 salteados en 720»."},
+{s:"pub",a:"CITT",q:"¿Qué es el CITT?",
+ r:"El CITT es expedido obligatoriamente de oficio, por el profesional de la salud autorizado por EsSalud, en donde se consigna los días en que se reconoce una Incapacidad Temporal o Maternidad, especificando si la contingencia responde a riesgos comunes o profesionales.",
+ c:"Certificado expedido de oficio por el profesional autorizado por EsSalud, que consigna los días de incapacidad temporal o maternidad y si el riesgo es común o profesional",
+ o:["Un formulario que llena el empleador","Un certificado de buena salud","La solicitud de pensión de invalidez"],
+ k:[["oficio"],["essalud"],["dias"],["comun","profesional"]],t:"CITT = Certificado de Incapacidad Temporal para el Trabajo.",m:"«CITT = Certifica Incapacidad Temporal para el Trabajo»."},
+{s:"pub",a:"Canje del CITT",q:"¿Cuáles son los requisitos del canje del CITT?",
+ r:"Adscripción al centro asistencial. Presentación del Descanso Médico expedido por el Médico Tratante. Sustento de la atención: pago de honorarios, recetas, exámenes de ayuda al diagnóstico, Informes Médicos en casos de incapacidad prolongada. Validación de la prestación. Canje por CITT. Para reconocer la Incapacidad Temporal debe tenerse todos los elementos de juicio médico que permitan de manera objetiva saber que puede ser resuelta en un periodo inferior o igual a 340 días.",
+ c:"Adscripción al centro asistencial, descanso médico del médico tratante, sustento de la atención, validación de la prestación y canje por CITT",
+ o:["Solo el DNI","Partida de nacimiento y contrato","Declaración jurada del trabajador"],
+ k:[["adscripcion"],["descanso medico"],["sustento","honorarios","recetas"],["validacion"]],t:"Debe poder resolverse en 340 días o menos.",m:"«A-D-S-V-C» → «Adscrito, Descanso, Sustento, Valida, Canjea»."},
+{s:"pub",a:"Accidente",q:"En caso de accidente de trabajo o accidente causado por tercero, ¿qué documentos se presentan para el subsidio?",
+ r:"Caso de accidente de trabajo: Aviso de accidente de trabajo (copia), en el caso que la incapacidad temporal sea originada por un accidente de trabajo y el asegurado esté afiliado al SCTR. Declaración Jurada firmada y sellada por el representante legal de la entidad empleadora, que certifique la afiliación o no afiliación del asegurado al SCTR.\nEn caso de incapacidad motivada por accidente causado por tercero: Presentar Parte Policial o Informe de autoridad competente.",
+ c:"AT: aviso de accidente de trabajo y declaración jurada del empleador sobre la afiliación al SCTR; accidente por tercero: parte policial o informe de autoridad competente",
+ o:["Solo el certificado médico","Denuncia ante SUNAFIL","Partida de matrimonio"],
+ k:[["aviso"],["declaracion jurada","sctr"],["parte policial","policial","autoridad"]],t:"",m:"«Trabajo = Aviso + DJ; Tercero = Policía»."},
+{s:"pub",a:"Trámite",q:"¿Quién es responsable de tramitar y cobrar el subsidio?",
+ r:"El asegurado, en el caso de trabajador del hogar, construcción civil, trabajadores portuarios en baja temporal, trabajadores de Unidades Ejecutoras del Presupuesto del Sector Público, trabajador pescador y procesador pesquero artesanal independiente y agrario independiente.\nEl empleador, en caso de asegurado regular y agrario dependiente, es quien paga al asegurado el subsidio en la misma forma y oportunidad en que percibe su remuneración, luego solicita reembolso a EsSalud.",
+ c:"Regla general: el empleador paga y luego pide reembolso a EsSalud; el propio asegurado tramita en casos como trabajador del hogar, construcción civil, portuarios, pescador artesanal o agrario independiente",
+ o:["Siempre el trabajador","Siempre el MINSA","Siempre la EPS"],
+ k:[["empleador"],["reembolso"],["hogar","construccion","asegurado"]],t:"",m:"«El jefe adelanta y EsSalud le devuelve»."},
+{s:"pub",a:"Cálculo",q:"¿Cómo se calcula el subsidio por incapacidad temporal?",
+ r:"El subsidio por incapacidad temporal equivaldrá al promedio diario de las remuneraciones de los últimos doce (12) meses inmediatamente anteriores al mes en que se inicia la contingencia multiplicado por el número de días de goce de la prestación. Si el total de los meses de afiliación es menor a doce, el promedio se determinará en función al tiempo de aportación del afiliado regular.",
+ c:"Promedio diario de las remuneraciones de los últimos 12 meses anteriores al mes de la contingencia, multiplicado por los días de goce",
+ o:["El último sueldo completo","La remuneración mínima vital","El 50% del sueldo"],
+ k:[["promedio diario","promedio"],["12","doce"],["dias"]],t:"Aplica desde la vigencia del D.S. 020-2006-TR (29 de diciembre de 2006). Formularios 8001 y 8002.",m:"«Promedio de 12, por los días»."},
+{s:"pub",a:"Ejemplo de cálculo",q:"En el ejemplo de cálculo del subsidio por maternidad (remuneraciones que suman S/ 9,550), ¿cuál es el subsidio diario y el monto total por 90 días?",
+ r:"Subsidio Diario = 9550 / (12 x 30) = S/. 26.53. Monto del Subsidio = S/. 26.53 x 90 = S/. 2,387.70 = S/. 2,388",
+ c:"Subsidio diario S/ 26.53 (9,550 ÷ 360); total S/ 2,387.70 ≈ S/ 2,388",
+ o:["S/ 31.83 diario; S/ 2,865 total","S/ 26.53 diario; S/ 3,183 total","S/ 800 diario; S/ 72,000 total"],
+ k:[["26.53","26,53"],["2,387","2387","2,388","2388"]],t:"Fórmula: suma de 12 remuneraciones ÷ 360 × días.",m:"«Divide entre 360, multiplica por días»."},
+{s:"pub",a:"Pérdida del derecho",q:"¿Cuándo se pierde el derecho al subsidio?",
+ r:"Declaración de Incapacidad No Temporal determinada por la Comisión Médica Calificadora de Incapacidades. Cambiar de entidad empleadora durante el período a subsidiar.",
+ c:"Por declaración de incapacidad no temporal de la Comisión Médica, o por cambiar de empleador durante el periodo a subsidiar",
+ o:["Por tomar vacaciones","Por cumplir 60 años","Por no tener hijos"],
+ k:[["no temporal"],["cambiar","empleador"]],t:"",m:"«Ya no es temporal o cambiaste de jefe»."},
+{s:"pub",a:"Prescripción",q:"¿Cuál es el plazo para solicitar el subsidio por incapacidad temporal y desde cuándo se cuenta en cada caso?",
+ r:"El plazo para solicitar su subsidio es de seis (06) meses contados a partir de la fecha en que cesa el período de incapacidad del asegurado.\nCaso 1: Si la incapacidad supera el plazo máximo de 11 meses y 10 días. La cuenta prescribe desde la fecha en que cesa el plazo máximo de 11 meses y 10 días.\nCaso 2: Incapacidades calificadas como No Temporal por la COMECI. La cuenta prescribe desde la fecha en que cumple los 180 días de incapacidad continua.\nCaso 3: Trabajadores cesados, así continúe la incapacidad. La cuenta prescribe desde la fecha de cese del trabajador.",
+ c:"6 meses desde que cesa la incapacidad; si supera 11 meses y 10 días, desde ese tope; si es no temporal, desde los 180 días; si cesó, desde el cese",
+ o:["1 año desde el inicio","30 días desde el alta","No prescribe"],
+ k:[["6","seis"],["11 meses","340"],["180"],["cese"]],t:"COMECI = Comisión Médica Calificadora de Incapacidades.",m:"«6 meses para cobrar; ojo con 340, 180 y el cese»."},
+{s:"pub",a:"Subsidio por maternidad",q:"¿Para qué se otorga el subsidio por maternidad y a quiénes?",
+ r:"Se otorga en dinero con el objeto de resarcir el lucro cesante, como consecuencia del alumbramiento y de las necesidades de cuidado del recién nacido. Se otorga a las afiliadas regulares (trabajadoras dependientes y socios de cooperativas de trabajadores).",
+ c:"En dinero, para resarcir el lucro cesante por el alumbramiento y el cuidado del recién nacido; a las afiliadas regulares",
+ o:["Para pagar el parto","Para comprar pañales","Solo a las afiliadas al SIS"],
+ k:[["lucro cesante"],["alumbramiento"],["recien nacido","cuidado"]],t:"",m:"«Mamá no trabaja, mamá no pierde»."},
+{s:"pub",a:"Mes de la concepción",q:"¿Qué se entiende por el mes de la concepción?",
+ r:"Como afiliada al tiempo de la concepción, debe entenderse que la asegurada regular dependiente debe haber tenido vínculo laboral en el mes de la concepción. El mes de la concepción se determina como el noveno mes anterior al mes de la fecha probable de parto.",
+ c:"El noveno mes anterior al mes de la fecha probable de parto; la asegurada debe haber tenido vínculo laboral en ese mes",
+ o:["El mes del parto","El tercer mes de embarazo","El mes en que se presenta el CITT"],
+ k:[["noveno"],["fecha probable de parto","parto"],["vinculo"]],t:"",m:"«Cuenta 9 hacia atrás»."},
+{s:"pub",a:"Subsidio por maternidad",q:"¿Por cuántos días se otorga el subsidio por maternidad?",
+ r:"Se otorga por noventa (90) ó (120) días, pudiendo éstos distribuirse en los periodos inmediatamente anteriores o posteriores al parto, conforme lo elija la madre. 49 días + 49 días = 98 días. 98 días + 30 días = 128 días.",
+ c:"Originalmente 90 o 120 días; hoy 49 + 49 = 98 días (128 con los 30 adicionales)",
+ o:["30 días","60 días","180 días"],
+ k:[["98"],["49"],["128","30"]],t:"Los 30 días adicionales corresponden a casos como parto múltiple o discapacidad del recién nacido según la ley.",m:"«49 + 49 = 98, como un espejo»."},
+{s:"pub",a:"Trámite de pago",q:"¿Cómo se tramita el pago del subsidio por maternidad?",
+ r:"En dos armadas iguales, y en cada una se reembolsará un periodo de 45 días. De la primera armada: al término de los primeros 45 días. Al vencimiento de los 90 días subsidiados. Del total subsidiado: en una sola armada al vencimiento del periodo de maternidad.",
+ c:"En dos armadas iguales de 45 días cada una, o el total en una sola armada al vencimiento del periodo",
+ o:["En 12 cuotas mensuales","En una armada al inicio del embarazo","Diariamente"],
+ k:[["dos armadas","dos"],["45"],["una sola"]],t:"",m:"«45 + 45 o todo junto»."},
+{s:"pub",a:"Ley 30367",q:"¿Qué modificó la Ley 30367 respecto al descanso pre y postnatal?",
+ r:"Ley 30367, Ley que protege a la madre trabajadora contra el despido arbitrario y prolonga su periodo de descanso (24 de noviembre del 2015). Modificó el artículo 1 de la Ley 26644: Es derecho de la trabajadora gestante gozar de 49 días de descanso prenatal y 49 días de descanso postnatal. El goce de descanso prenatal podrá ser diferido, parcial o totalmente, y acumulado por el postnatal, a decisión de la trabajadora gestante. Tal decisión deberá ser comunicada al empleador con una antelación no menor de dos meses a la fecha probable de parto.",
+ c:"49 días prenatal y 49 postnatal; el prenatal puede diferirse al postnatal, comunicándolo con no menos de dos meses de anticipación",
+ o:["45 prenatal y 45 postnatal","30 prenatal y 60 postnatal","90 días solo postnatal"],
+ k:[["49"],["prenatal"],["postnatal"],["dos meses","diferido","acumulado"]],t:"Modifica la Ley 26644.",m:"«30367: 49 + 49, avisa 2 meses antes»."},
+{s:"pub",a:"Subsidio por lactancia",q:"¿Qué es el subsidio por lactancia y a quién se entrega si la madre fallece o abandona?",
+ r:"Se otorga en dinero a la madre para contribuir al cuidado del recién nacido. Ante fallecimiento de la madre o abandono: se entrega al padre o institución que lo tuviera bajo su tutela. En el caso que la madre sea menor de edad, soltera y sin título oficial que la autorice a ejercer una profesión u oficio, el subsidio se le pagará a ésta, a través de su padre o tutor.",
+ c:"Dinero a la madre para el cuidado del recién nacido; si fallece o abandona, al padre o a la institución que lo tenga bajo tutela",
+ o:["Se pierde el derecho","Se entrega a EsSalud","Se entrega al empleador"],
+ k:[["dinero","madre"],["recien nacido","cuidado"],["padre","tutela","institucion"]],t:"",m:"«Si no está mamá, cobra papá»."},
+{s:"pub",a:"Lactancia",q:"¿Cuál es el monto del subsidio por lactancia y qué pasa en caso de parto múltiple?",
+ r:"Bono de S/820 de EsSalud. En caso de parto múltiple, el subsidio por lactancia se abonará en forma individual por cada hijo.",
+ c:"S/ 820; en parto múltiple se abona en forma individual por cada hijo",
+ o:["S/ 2,070; uno solo por parto","S/ 1,025; se divide entre los hijos","S/ 500; solo al primer hijo"],
+ k:[["820"],["cada hijo","individual","por hijo"]],t:"",m:"«820 por bebé: mellizos = doble»."},
+{s:"pub",a:"Sepelio",q:"¿Qué es la prestación por sepelio, cuánto es el monto y qué requisito tiene?",
+ r:"Se otorga al beneficiario que haya realizado los gastos por los servicios funerarios, ante el fallecimiento de un asegurado titular. El monto que se otorga: S/ 2,070 soles. Requisito: Contar con tres meses consecutivos de aportaciones o cuatro no consecutivos dentro de los seis meses calendario anteriores al mes en que ocurrió el fallecimiento. El formulario para tramitar la prestación por sepelio es el formulario 1010 – Solicitud de pago directo de prestaciones económicas.",
+ c:"Se otorga a quien pagó los servicios funerarios del asegurado titular; S/ 2,070; requiere 3 meses consecutivos o 4 no consecutivos en los 6 previos; formulario 1010",
+ o:["S/ 820; sin requisitos","S/ 1,025; 12 meses de aportes","S/ 5,000; solo si muere en el trabajo"],
+ k:[["funerario","gastos"],["2,070","2070","2 070"],["tres","cuatro","seis"],["1010"]],t:"",m:"«2070 y formulario 1010»."},
+{s:"pub",a:"Sepelio",q:"¿Cuándo EsSalud NO otorga la prestación por sepelio?",
+ r:"Si la muerte es por un accidente de trabajo o enfermedad profesional y estaba obligado a estar afiliado al Seguro Complementario de Trabajo de Riesgo.",
+ c:"Si la muerte es por accidente de trabajo o enfermedad profesional y estaba obligado a estar afiliado al SCTR",
+ o:["Si el fallecido era pensionista","Si murió en el hospital","Si tenía más de 65 años"],
+ k:[["accidente de trabajo","enfermedad profesional"],["sctr","complementario"]],t:"En ese caso los gastos de sepelio los cubre el SCTR.",m:"«Si murió por el trabajo, paga el SCTR, no EsSalud»."},
+{s:"pub",a:"Adulto mayor",q:"Además de EsSalud y el SIS, ¿qué otros servicios de salud existen para adultos mayores?",
+ r:"El servicio de salud para los adultos mayores no solo se brinda a través de Essalud y el SIS, sino tambien por el Ministerio de la Mujer y Poblaciones Vulnerables a través de la creación de los centros integrales de atención al adulto mayor (CIAM), Ministerio de Desarrollo e Inclusión Social. Tambien existe PADOMI programa de atención domiciliaria a cargo de Essalud.",
+ c:"Los CIAM del Ministerio de la Mujer, el MIDIS y el PADOMI (atención domiciliaria de EsSalud)",
+ o:["Solo las AFP","El SCTR","Las EPS exclusivamente"],
+ k:[["ciam"],["padomi","domiciliari"],["mujer","midis"]],t:"",m:"«CIAM y PADOMI: abuelos protegidos»."},
+// ================= MARCO NORMATIVO SCTR =================
+{s:"jur",a:"Marco normativo SCTR",q:"¿Qué normas del marco normativo del SCTR emite el MINSA?",
+ r:"D.S. N° 009-97-SA (Reglamento de la Ley de Modernización de la SSS: mediante anexo 5 determina las actividades de alto riesgo); D.S. N° 003-98-SA (Normas Técnicas del SCTR); R.M. N° 312-2011-MINSA (Protocolo Exámenes Médico Ocupacionales); R.M. N° 480-2008-MINSA (Norma Técnica Listado Enfermedades Profesionales); R.M. N° 069-2011-MINSA (Evaluación y Calificación de Invalidez por AT y EP); D.S. N° 008-2010-SA (Reglamento de la Ley N° 29344).",
+ c:"D.S. 009-97-SA, D.S. 003-98-SA, R.M. 312-2011, R.M. 480-2008, R.M. 069-2011 y D.S. 008-2010-SA",
+ o:["Ley 29783 y D.S. 005-2012-TR","D.S. 055-2010-EM y D.S. 043-2007-EM","D.S. 012-2014-TR"],
+ k:[["009-97","009 97"],["003-98","003 98"],["480"],["312","069","008-2010"]],t:"Los «-SA» y los «-MINSA» son de Salud; los «-TR» de Trabajo; los «-EM» de Energía y Minas.",m:"«SA = SAlud; TR = TRabajo; EM = Energía y Minas»."},
+{s:"jur",a:"Marco normativo SCTR",q:"¿Qué relación tienen con el SCTR la Ley 29783 y el D.S. 005-2012-TR?",
+ r:"Ley N° 29783 (2011) – Ley de Seguridad y Salud en el Trabajo (SST): Ley que crea el Consejo Nacional y los Consejos Regionales de SST, que entre otros, promueven la universalización del SCTR. D.S. N° 005-2012-TR – Reglamento de la Ley de SST (MTPE): Detalles relacionados con los accidentes de trabajo y enfermedades profesionales.",
+ c:"La Ley 29783 crea el Consejo Nacional y los Consejos Regionales de SST que promueven la universalización del SCTR; su reglamento (D.S. 005-2012-TR) detalla AT y EP",
+ o:["La Ley 29783 crea el SCTR","El D.S. 005-2012-TR fija el listado de enfermedades","Ninguna relación"],
+ k:[["consejo"],["universalizacion"],["accidentes","enfermedades"]],t:"La ley que CREA el SCTR es la 26790 (1997).",m:"«29783 universaliza; 26790 crea»."},
+{s:"jur",a:"Marco normativo SCTR",q:"¿Qué norma crea el SCTR según el cuadro del marco normativo?",
+ r:"Ley N° 26790 (1997) – Ley de Modernización de la Seguridad Social en Salud (SSS): Ley que crea el Seguro Complementario de Trabajo de Riesgo.",
+ c:"La Ley N° 26790 (1997)",o:["La Ley 29783 (2011)","El D.S. 003-98-SA","La Ley 29344"],
+ k:[["26790"],["1997"]],t:"",m:"«26790 = el acta de nacimiento del SCTR»."},
+{s:"jur",a:"Marco normativo SCTR",q:"¿Qué normas sectoriales del MEM exigen el SCTR y en qué artículo?",
+ r:"D.S. N° 055-2010-EM – Reglamento de Seguridad y Salud Ocupacional en Minería: Art. 194 indica la obligatoriedad de contratación del SCTR por parte del titular minero. D.S. N° 043-2007-EM – Reglamento de Seguridad para actividades Hidrocarburos: Art. 24 referencia la obligatoriedad del SCTR en el tratamiento de AT y EO. R.M. N° 111-2013-EM – Reglamento SST en actividades en electricidad: Art. 25 referencia obligaciones del empleador relacionadas, entre otros, con el SCTR en dichas actividades.",
+ c:"Minería: D.S. 055-2010-EM (Art. 194); Hidrocarburos: D.S. 043-2007-EM (Art. 24); Electricidad: R.M. 111-2013-EM (Art. 25)",
+ o:["Minería: Art. 24; Hidrocarburos: Art. 194","Solo la minería lo exige","Pesca: D.S. 012-2014-TR"],
+ k:[["mineria","194"],["hidrocarburo","24"],["electricidad","25"]],t:"",m:"«Mina 194, Petróleo 24, Luz 25»."},
+{s:"jur",a:"Marco normativo SCTR",q:"¿Qué regulan el D.S. 012-2014-TR y el D.S. 008-2010-SA en relación con el SCTR?",
+ r:"D.S. N° 012-2014-TR (MTPE) – Aprobación Registro Único de Información sobre Accidentes de Trabajo, etc.: Unificación de formato para notificación en el Sistema de Accidentes de Trabajo a cargo del MTPE. D.S. N° 008-2010-SA (MINSA) – Reglamento de la Ley N° 29344, Ley Marco de Aseguramiento Universal en Salud: Cap. VI. Sobre el SCTR en el concepto de universalización en las actividades económicas del país.",
+ c:"El D.S. 012-2014-TR unifica el formato de notificación de accidentes de trabajo (MTPE); el D.S. 008-2010-SA reglamenta la Ley 29344 y su Cap. VI trata la universalización del SCTR",
+ o:["Ambos crean el SCTR","El 012-2014 fija el listado de enfermedades","El 008-2010 regula la minería"],
+ k:[["notificacion","registro unico","formato"],["29344","universalizacion"]],t:"",m:"«012 notifica; 008 universaliza»."}
+];
+
+const SECTIONS = {dia:"Concepto y marco constitucional",cal:"Principios",tac:"Derecho a la salud y sistema de salud",ins:"Aseguramiento universal (Ley 29344)",ano:"EsSalud y modernización (D.S. 009-97-SA)",pub:"Subsidios y prestaciones económicas",jur:"Marco normativo del SCTR"};
+
+BANK.push(
+{s:"num",a:"Número clave",q:"Art. 10 · 11 · 12",r:"Art. 10: el Estado RECONOCE el derecho universal y progresivo a la seguridad social. Art. 11: GARANTIZA el libre acceso a prestaciones de salud y pensiones. Art. 12: los fondos y reservas son INTANGIBLES.",k:[["RECONOCE"],["GARANTIZA"],["INTANGIBLES"]],t:"",m:"«Reconoce, Garantiza, Intocable»."},
+{s:"num",a:"Número clave",q:"Art. 7 y 9",r:"Art. 7 Const.: «Todos tienen derecho a la protección de la salud». Art. 9: derecho a la protección en salud, relacionado a la asistencia en salud que debe brindar el Estado.",k:[["protección de la salud"],["asistencia"]],t:"",m:"«Salud en impares: 7 y 9»."},
+{s:"num",a:"Número clave",q:"9% · 4%",r:"Aporte a EsSalud: 9% de la remuneración, a cargo del empleador sin retención al trabajador. Pensionistas: 4% de la pensión, a su cargo. Se paga dentro de los primeros cinco días del mes siguiente.",k:[["9%"],["4%"]],t:"",m:"«9 el jefe, 4 el abuelo»."},
+{s:"num",a:"Número clave",q:"2.25% · 6.75%",r:"Con EPS: el 2,25% de la remuneración se destina a la EPS y el 6,75% se sigue aportando a EsSalud.",k:[["2,25%"],["6,75%"]],t:"",m:"«Un cuarto a la EPS»."},
+{s:"num",a:"Número clave",q:"3 · 4 · 6",r:"Derecho a prestaciones (y subsidios y sepelio): tres meses de aportación consecutivos o cuatro no consecutivos dentro de los seis meses anteriores al mes en que se inició la causal. En accidente basta la afiliación; en maternidad, afiliada al tiempo de la concepción.",k:[["tres meses"],["cuatro no consecutivos"],["seis meses"]],t:"",m:"«3 seguidos o 4 salteados en 6»."},
+{s:"num",a:"Número clave",q:"30 · 12 (latencia)",r:"Latencia por desempleo: con un mínimo de treinta meses de aportación en los tres años previos al cese, doce meses de prestaciones médicas: los primeros 6 con todo (incluida la capa compleja) y los 6 siguientes solo capa compleja más maternidad.",k:[["treinta meses"],["doce meses"]],t:"",m:"«30 aportes → 12 meses (6 + 6)»."},
+{s:"num",a:"Número clave",q:"20 días",r:"El empleador cubre los primeros veinte (20) días de incapacidad, acumulados durante el año calendario. EsSalud paga a partir del día 21.",k:[["veinte (20)"],["día 21"]],t:"",m:"«20 el jefe»."},
+{s:"num",a:"Número clave",q:"340 · 540 · 1,080",r:"EsSalud cubre desde el día 21 hasta un máximo de once meses y diez días consecutivos (340 días), o hasta 18 meses no consecutivos (540 días) en el curso de 36 meses (1,080 días).",k:[["340"],["540"],["1,080"]],t:"",m:"«11 meses y 10 días = 340»."},
+{s:"num",a:"Número clave",q:"150 · 310 · 720",r:"Evaluación obligatoria por la comisión médica: a los 150 días consecutivos de incapacidad, o a los 310 días no consecutivos en un lapso de 720 días.",k:[["150"],["310"],["720"]],t:"Si es permanente: subsidio hasta la notificación del dictamen. Si es temporal: hasta el alta.",m:"«150 seguidos, 310 salteados»."},
+{s:"num",a:"Número clave",q:"6 meses (prescripción)",r:"El plazo para solicitar el subsidio por incapacidad temporal es de seis (06) meses contados desde que cesa la incapacidad. No temporal: desde los 180 días de incapacidad continua. Cesado: desde el cese.",k:[["seis (06) meses"],["180"]],t:"",m:"«6 meses para cobrar»."},
+{s:"num",a:"Número clave",q:"49 + 49 = 98",r:"Ley 30367 (24/11/2015): 49 días de descanso prenatal y 49 de postnatal (98 días). El prenatal puede diferirse y acumularse al postnatal, comunicándolo con no menos de dos meses de antelación. 98 + 30 = 128 días.",k:[["49"],["98"]],t:"",m:"«49 + 49, como un espejo»."},
+{s:"num",a:"Número clave",q:"9º mes anterior",r:"El mes de la concepción se determina como el noveno mes anterior al mes de la fecha probable de parto.",k:[["noveno mes"],["fecha probable de parto"]],t:"",m:"«Cuenta 9 hacia atrás»."},
+{s:"num",a:"Número clave",q:"45 + 45",r:"El subsidio por maternidad se paga en dos armadas iguales, y en cada una se reembolsará un periodo de 45 días; o el total en una sola armada al vencimiento del periodo de maternidad.",k:[["dos armadas"],["45 días"]],t:"",m:"«Mitad y mitad»."},
+{s:"num",a:"Número clave",q:"S/ 26.53",r:"Ejemplo de subsidio diario: S/ 9,550 ÷ (12 × 30) = S/ 26.53. Por 90 días: S/ 2,387.70 ≈ S/ 2,388.",k:[["26.53"],["12 × 30"]],t:"",m:"«Suma ÷ 360 × días»."},
+{s:"num",a:"Número clave",q:"S/ 820",r:"Subsidio por lactancia: bono de S/ 820 de EsSalud. En caso de parto múltiple, se abona en forma individual por cada hijo.",k:[["S/ 820"],["cada hijo"]],t:"",m:"«820 por bebé»."},
+{s:"num",a:"Número clave",q:"S/ 2,070",r:"Prestación por sepelio: S/ 2,070 a quien acredite haber pagado los servicios funerarios del asegurado regular titular. Formulario 1010.",k:[["S/ 2,070"],["1010"]],t:"No se otorga si la muerte es por AT o EP y debía tener SCTR.",m:"«2070 y formulario 1010»."},
+{s:"num",a:"Número clave",q:"153",r:"El PEAS contiene 153 condiciones médicas en total (persona sana y persona con enfermedad). Vigente según D.S. 023-2021-SA.",k:[["153"],["023-2021-SA"]],t:"",m:"«153 condiciones en el PEAS»."},
+{s:"num",a:"Número clave",q:"Ley 29344",r:"Ley Marco de Aseguramiento Universal en Salud. Agentes: MINSA (rector), IAFAS, IPRESS y SUSALUD (supervisora). Planes: PEAS (Art. 13), complementarios (Art. 17) y específicos (Art. 18). Reglamento: D.S. 008-2010-SA.",k:[["IAFAS"],["IPRESS"]],t:"",m:"«29344 = AUS»."},
+{s:"num",a:"Número clave",q:"Ley 27056",r:"Ley de creación del Seguro Social de Salud – EsSalud; su reglamento es el D.S. 002-99-TR. EsSalud se creó sobre la base del IPSS y está adscrito al Sector Trabajo.",k:[["EsSalud"],["IPSS"]],t:"",m:"«27056: nace EsSalud»."},
+{s:"num",a:"Número clave",q:"19990 · 25897 · 19846",r:"D.L. 19990: Sistema Nacional de Pensiones (ONP). D.L. 25897: crea el Sistema Privado de Pensiones (AFP). D.L. 19846: pensiones del personal militar y policial.",k:[["19990"],["25897"],["19846"]],t:"",m:"«ONP 19990, AFP 25897, Militares 19846»."},
+{s:"num",a:"Número clave",q:"0048-2005-PI/TC",r:"Fundamento 37: el principio de solidaridad está en la base del sistema jurídico, que ha puesto al hombre y no a la empresa ni a la economía en el punto central de su ethos organizativo.",k:[["solidaridad"],["hombre"]],t:"",m:"«0048: el hombre en el centro»."},
+{s:"num",a:"Número clave",q:"59% → 20% → 26%",r:"Banco Mundial (2023): la pobreza bajó de 59% (2004) a 20% (2019) y subió a 26% en 2021 por la pandemia. Cuatro de cada diez peruanos en riesgo; siete de cada diez pobres viven en áreas urbanas.",k:[["59%"],["26%"]],t:"",m:"«Bajó y la pandemia la subió»."}
+);
+SECTIONS.num="Números clave";
+
+const COLORS={dia:"dia",cal:"cal",tac:"tac",ins:"ins",ano:"ano",pub:"pub",jur:"jur",num:"num"};
+const ORDER=["dia","cal","tac","ins","ano","pub","jur","num"];
+const SHORT={dia:"Constitución",cal:"Principios",tac:"Sistema de salud",ins:"Aseguramiento universal",ano:"EsSalud",pub:"Subsidios",jur:"Marco SCTR",num:"Números clave"};
+BANK.forEach((c,i)=>c.id=i);
+
+/* ---------- estado guardado ---------- */
+const LS="tarjetas-ss2-v1";
+let st={box:{},secs:ORDER.slice(),only:false,cloze:false};
+try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)st=Object.assign(st,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};
+const boxOf=i=>st.box[i]||0; // 0 nueva, 1 otra vez, 2 casi, 3 la sé
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const cv=s=>`--cc:var(--c-${COLORS[s]});--ct:var(--t-${COLORS[s]})`;
+
+/* ---------- resaltar palabras clave ---------- */
+const VOW={a:"[aáà]",e:"[eéè]",i:"[iíì]",o:"[oóò]",u:"[uúü]",n:"[nñ]"};
+function altRegex(alt){
+  const plain=alt.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const body=plain.replace(/[aeioun]/gi,ch=>VOW[ch.toLowerCase()]||ch);
+  const short=alt.length<=3||/^[\d.,º°]+$/.test(alt);
+  return new RegExp(short?`(?<![\\p{L}\\d])${body}(?![\\p{L}\\d])`:`(?<![\\p{L}])${body}\\p{L}*`,"giu");
+}
+function highlight(text,groups){
+  const ranges=[];
+  (groups||[]).forEach(g=>{for(const alt of g){if(alt.length<2&&!/\d/.test(alt))continue;let re;try{re=altRegex(alt);}catch(e){continue;}let m,found=false;while((m=re.exec(text))){ranges.push([m.index,m.index+m[0].length]);found=true;if(!m[0].length)re.lastIndex++;}if(found)break;}});
+  ranges.sort((a,b)=>a[0]-b[0]);
+  let out="",pos=0;
+  for(const [a,b] of ranges){if(a<pos)continue;out+=esc(text.slice(pos,a))+"<mark>"+esc(text.slice(a,b))+"</mark>";pos=b;}
+  return out+esc(text.slice(pos));
+}
+
+/* ---------- cabecera ---------- */
+function drawBoxes(){
+  const pool=BANK.filter(c=>st.secs.includes(c.s));
+  const n=[0,0,0,0];pool.forEach(c=>n[boxOf(c.id)]++);
+  document.getElementById("sub").textContent=`${BANK.length} tarjetas de tu material de Derecho a la Seguridad Social (semanas 2 a 7), en 8 colores por tema. Cada respuesta es la de tus apuntes, con las palabras clave subrayadas, una mnemotecnia y un tip.`;
+  document.getElementById("boxes").innerHTML=`
+    <div class="box b1"><b>${n[1]}</b><span>Otra vez</span></div>
+    <div class="box b2"><b>${n[2]}</b><span>Casi</span></div>
+    <div class="box b3"><b>${n[3]}</b><span>¡La sé! · ${n[0]} nuevas</span></div>`;
+}
+
+/* ---------- pestañas ---------- */
+let tab="study";
+["study","deck","nums"].forEach(t=>document.getElementById("tab-"+t).onclick=()=>{tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.id==="tab-"+t));render();});
+function render(){offKeys();drawBoxes();({study:studyHome,deck:deckView,nums:numsView})[tab]();}
+
+/* ---------- ESTUDIAR ---------- */
+let Q=null,keyH=null;
+function chipsHTML(){
+  return ORDER.map(s=>{const n=BANK.filter(c=>c.s===s).length;return `<button class="chip" style="${cv(s)}" data-s="${s}" aria-pressed="${st.secs.includes(s)}"><i></i>${SHORT[s]} <small>${n}</small></button>`;}).join("");
+}
+function studyHome(){
+  const pool=BANK.filter(c=>st.secs.includes(c.s)&&(!st.only||boxOf(c.id)<3));
+  const v=document.getElementById("view");
+  v.innerHTML=`<div class="card">
+    <h3>Elige los temas</h3>
+    <div class="chips">${chipsHTML()}</div>
+    <div class="opts">
+      <label><input type="checkbox" id="only" ${st.only?"checked":""}> Solo las que aún no me sé</label>
+      <label><input type="checkbox" id="cloze" ${st.cloze?"checked":""}> Tapar palabras clave (las destapas tocándolas)</label>
+    </div>
+    <div class="row"><button id="go" style="background:var(--ink);color:var(--paper);border-color:var(--ink)" ${pool.length?"":"disabled"}>Estudiar ${pool.length} tarjetas →</button>
+    <button id="reset">Reiniciar avance</button></div>
+    <p class="sub" id="rmsg" style="font-size:.85rem" hidden></p>
+  </div>`;
+  v.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s,i=st.secs.indexOf(s);if(i>=0)st.secs.splice(i,1);else st.secs.push(s);save();render();});
+  document.getElementById("only").onchange=e=>{st.only=e.target.checked;save();render();};
+  document.getElementById("cloze").onchange=e=>{st.cloze=e.target.checked;save();};
+  document.getElementById("go").onclick=()=>startSession(pool.map(c=>c.id));
+  const r=document.getElementById("reset"),msg=document.getElementById("rmsg");
+  r.onclick=()=>{if(r.dataset.confirm){st.box={};save();render();}else{r.dataset.confirm=1;r.textContent="¿Seguro? Toca otra vez";msg.hidden=false;msg.textContent="Se borrará qué tarjetas marcaste como sabidas.";}};
+}
+function startSession(ids,single){
+  // primero las que más cuestan
+  const order=shuf(ids).sort((a,b)=>{const ba=boxOf(a)||1.5,bb=boxOf(b)||1.5;return ba-bb;});
+  Q={q:order,total:order.length,done:0,single:!!single};
+  card();
+}
+function card(){
+  offKeys();
+  const v=document.getElementById("view");
+  if(!Q.q.length){return finish();}
+  const c=BANK[Q.q[0]];
+  const isNum=c.s==="num";
+  const pct=Math.round(Q.done/Q.total*100);
+  v.innerHTML=`<div class="stage" style="${cv(c.s)}">
+    <div class="meta"><button id="back">← Temas</button><span>${Q.done} de ${Q.total} dominadas en esta ronda · quedan ${Q.q.length}</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="fc" id="fc" role="button" tabindex="0" aria-label="Voltear tarjeta">
+      <div class="fc-in">
+        <div class="face front">
+          <span class="pill">${esc(SHORT[c.s])} · ${esc(c.a)}</span>
+          ${isNum?`<div class="ask">¿Qué significa este número?</div>`:""}
+          <div class="qtext ${isNum?"big":""}">${esc(c.q)}</div>
+          <div class="hint">Toca para voltear</div>
+        </div>
+        <div class="face back ${st.cloze?"cloze":""}" aria-hidden="true">
+          <span class="lbl">Según tus apuntes</span>
+          <div class="ans">${highlight(c.r,c.k)}</div>
+          ${c.m?`<div class="note"><span class="lbl">Mnemotecnia</span><p>${esc(c.m)}</p></div>`:""}
+          ${c.t?`<div class="tip"><span aria-hidden="true">💡</span><span><b>Tip:</b> ${esc(c.t)}</span></div>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="grade">
+      <button class="g1" id="g1">Otra vez<small>en 3 tarjetas</small></button>
+      <button class="g2" id="g2">Casi<small>al final</small></button>
+      <button class="g3" id="g3">¡La sé!<small>sale del mazo</small></button>
+    </div>
+  </div>`;
+  const fc=document.getElementById("fc");
+  const flip=()=>{fc.classList.toggle("flip");const b=fc.classList.contains("flip");fc.querySelector(".front").setAttribute("aria-hidden",b);fc.querySelector(".back").setAttribute("aria-hidden",!b);};
+  fc.onclick=e=>{const m=e.target.closest(".cloze mark");if(m){e.stopPropagation();m.classList.add("show");return;}flip();};
+  const grade=g=>{
+    const id=Q.q.shift();st.box[id]=g;save();
+    if(g===1)Q.q.splice(Math.min(3,Q.q.length),0,id);
+    else if(g===2)Q.q.push(id);
+    else Q.done++;
+    drawBoxes();card();
+  };
+  document.getElementById("g1").onclick=()=>grade(1);
+  document.getElementById("g2").onclick=()=>grade(2);
+  document.getElementById("g3").onclick=()=>grade(3);
+  document.getElementById("back").onclick=()=>{tab="study";render();};
+  keyH=e=>{if(e.target.tagName==="INPUT")return;
+    if(e.key===" "||e.key==="Enter"){if(e.target.tagName==="BUTTON")return;e.preventDefault();flip();}
+    else if(e.key==="1")grade(1);else if(e.key==="2")grade(2);else if(e.key==="3")grade(3);};
+  document.addEventListener("keydown",keyH);
+  fc.focus({preventScroll:true});
+}
+function offKeys(){if(keyH){document.removeEventListener("keydown",keyH);keyH=null;}}
+function finish(){
+  const v=document.getElementById("view");
+  v.innerHTML=`<div class="card done">
+    <div class="big">🎉 ${Q.total}/${Q.total}</div>
+    <h2>¡Ronda completa!</h2>
+    <p class="sub">Todas las tarjetas pasaron por «¡La sé!». Las que marcaste «Otra vez» o «Casi» se repitieron hasta que salieron bien.</p>
+    <div class="row" style="justify-content:center">
+      <button id="again" style="background:var(--ink);color:var(--paper);border-color:var(--ink)">Otra ronda</button>
+      <button id="nums">Ver resumen y números clave</button>
+    </div></div>`;
+  document.getElementById("again").onclick=()=>{tab="study";render();};
+  document.getElementById("nums").onclick=()=>document.getElementById("tab-nums").click();
+}
+
+/* ---------- MAZO ---------- */
+function deckView(){
+  const v=document.getElementById("view");
+  v.innerHTML=`<div style="display:flex;flex-direction:column;gap:16px">
+    <div class="chips">${chipsHTML()}</div>
+    <div class="grid">${BANK.filter(c=>st.secs.includes(c.s)).map(c=>{const b=boxOf(c.id);return `<button class="mini" style="${cv(c.s)}" data-id="${c.id}">
+      <span class="pill">${esc(SHORT[c.s])}</span>
+      <span class="q">${esc(c.s==="num"?c.q+" → ¿qué es?":c.q)}</span>
+      <span class="foot"><span>${esc(c.a)}</span><span class="dots" title="Nivel">${[1,2,3].map(n=>`<i class="${b>=n?"on":""}"></i>`).join("")}</span></span>
+    </button>`;}).join("")}</div></div>`;
+  v.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s,i=st.secs.indexOf(s);if(i>=0)st.secs.splice(i,1);else st.secs.push(s);save();render();});
+  v.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{tab="study";document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.id==="tab-study"));startSession([+b.dataset.id],true);window.scrollTo({top:0,behavior:"smooth"});});
+}
+
+/* ---------- NÚMEROS ---------- */
+function numsView(){
+  const v=document.getElementById("view");
+  const nums=BANK.filter(c=>c.s==="num");
+  v.innerHTML=`<div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <h3>Subsidio por incapacidad temporal: ¿quién paga?</h3>
+      <div class="itl">
+        <div style="background:var(--c-dia)"><b>Días 1–20</b><small>Empleador (acumulados en el año)</small></div>
+        <div style="background:var(--c-cal)"><b>Día 21 → 340</b><small>EsSalud · 11 meses y 10 días consecutivos</small></div>
+      </div>
+      <div class="itmarks">
+        <span><b>150</b> consecutivos o <b>310</b> no consecutivos en <b>720</b> → comisión médica obligatoria</span>
+        <span><b>540</b> no consecutivos en <b>1,080</b> días (36 meses) → tope no consecutivo</span>
+        <span>Prescribe a los <b>6 meses</b> de cesada la incapacidad</span>
+      </div>
+      <p class="sub" style="font-family:var(--hand);font-size:1.3rem;color:var(--c-dia)">«20 el jefe, 340 EsSalud; a los 150 te evalúan, a los 6 meses prescribe».</p>
+    </div>
+    <div class="card">
+      <h3>Los tres regímenes de salud</h3>
+      <div class="reg">
+        <div class="r1"><b>Contributivo</b><span>EsSalud y EPS · sanidades FF.AA. y PNP</span><span>Pago o cotización · 9% del empleador</span></div>
+        <div class="r2"><b>Semicontributivo</b><span>SIS independiente, emprendedor, microempresa</span><span>Financiamiento público parcial + aportes</span></div>
+        <div class="r3"><b>Subsidiado</b><span>SIS gratuito · pobreza y pobreza extrema</span><span>Financiamiento público total</span></div>
+      </div>
+      <p class="sub" style="font-size:.9rem">Rector: MINSA · Supervisor: SUSALUD · Paga: IAFAS · Atiende: IPRESS</p>
+    </div>
+    <div class="nums">${nums.map(c=>`<div class="num"><b>${esc(c.q)}</b><span>${esc(c.r)}</span><span style="font-family:var(--hand);font-size:1.25rem;color:var(--c-num)">${esc(c.m)}</span></div>`).join("")}</div>
+    <div class="row"><button id="drill" style="background:var(--c-num);color:var(--paper);border-color:var(--c-num)">Practicar solo los números →</button></div>
+  </div>`;
+  document.getElementById("drill").onclick=()=>{tab="study";document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x.id==="tab-study"));startSession(nums.map(c=>c.id));};
+}
+
+render();
+</script>
